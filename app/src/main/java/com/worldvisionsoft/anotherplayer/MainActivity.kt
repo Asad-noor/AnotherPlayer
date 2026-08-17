@@ -5,15 +5,19 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import com.worldvisionsoft.anotherplayer.ui.theme.AnotherPlayerTheme
+import com.worldvisionsoft.anotherplayer.core.designsystem.theme.AnotherPlayerTheme
+import com.worldvisionsoft.anotherplayer.navigation.AnotherPlayerNavHost
 import dagger.hilt.android.AndroidEntryPoint
 
+/**
+ * The application's single activity.
+ *
+ * No `configChanges` are declared. The player survives recreation because it is owned by a
+ * view model rather than by the activity, and suppressing configuration changes would also
+ * suppress the resource updates that come with them. See ADR 0003.
+ */
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -21,29 +25,10 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             AnotherPlayerTheme {
-                Scaffold( modifier = Modifier.fillMaxSize() ) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
+                Surface(modifier = Modifier.fillMaxSize()) {
+                    AnotherPlayerNavHost()
                 }
             }
         }
-    }
-}
-
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    AnotherPlayerTheme {
-        Greeting("Android")
     }
 }

@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.AnotherPlayer" parent="android:Theme.Material.Light.NoActionBar" />
+    <!--
+        The launch theme only covers the window before Compose takes over. It is dark so
+        that starting the app does not flash a light background before the dark Compose
+        theme is applied.
+    -->
+    <style name="Theme.AnotherPlayer" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/launch_background</item>
+    </style>
 </resources>
