@@ -15,3 +15,4 @@ ones — and what would justify revisiting it.
 | [0004](0004-navigation-compose.md) | Navigation Compose rather than Navigation 3 | Accepted |
 | [0005](0005-defer-mediasession.md) | MediaSession deferred | Accepted |
 | [0006](0006-catalog-source.md) | Bundled catalog first, remote source later | Accepted |
+| [0007](0007-agp9-builtin-kotlin-ksp.md) | Working within AGP 9 built-in Kotlin and its KSP constraint | Accepted |
