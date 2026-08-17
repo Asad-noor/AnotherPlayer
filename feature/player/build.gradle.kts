@@ -18,6 +18,8 @@ dependencies {
 
     // LocalActivity, needed to tell a configuration change apart from a real stop.
     implementation(libs.androidx.activity.compose)
+    // WindowInsetsControllerCompat, for hiding the system bars in fullscreen.
+    implementation(libs.androidx.core.ktx)
 
     testImplementation(projects.core.testing)
     testImplementation(libs.robolectric)

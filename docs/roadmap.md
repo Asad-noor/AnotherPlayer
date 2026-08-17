@@ -14,8 +14,8 @@ what has been deliberately deferred.
 | 3 | Player core | Complete |
 | 4 | Video playback (VOD) | Complete |
 | 5 | Live playback | Complete |
-| 6 | Advanced player | Next |
-| 7 | MediaSession evaluation | Planned |
+| 6 | Advanced player | Complete |
+| 7 | MediaSession evaluation | Next |
 | 8 | Test hardening | Planned |
 | 9 | Performance and reliability | Planned |
 | 10 | Documentation and release polish | Planned |
@@ -166,14 +166,8 @@ interruption, and returns to the live edge after a long pause.
 - Orientation behaviour.
 - Picture-in-picture, if it can be justified rather than merely demonstrated.
 - Remote catalog source, proving the repository abstraction introduced in Phase 4.
-- Revisit the at-live-edge tolerance against real hardware. The current band is two seconds
-  around the target offset, which a device that cannot sustain the live edge will sit
-  outside — correctly, but a slow device then always offers to rejoin.
-- Fix the stale surface buffer left in a corner of the frame after an orientation change.
-  Playback and scaling are correct either side of the change; the artefact is a `SurfaceView`
-  buffer that is not reallocated on resize. Candidate fixes are Media3's `ContentFrame`,
-  which manages the surface and its shutter together, or a texture-backed surface, which
-  resizes cleanly at the cost of forfeiting protected-content playback.
+- Hide the back control along with the rest of the transport in fullscreen. It currently
+  stays on screen after the controls fade, which is the one thing still overlaying the video.
 
 **Exit criteria.** Track selection and fullscreen work without interrupting playback.
 

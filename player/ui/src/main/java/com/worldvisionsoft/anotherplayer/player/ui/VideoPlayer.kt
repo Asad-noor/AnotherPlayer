@@ -16,10 +16,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
-import androidx.media3.ui.compose.PlayerSurface
-import androidx.media3.ui.compose.SURFACE_TYPE_SURFACE_VIEW
-import androidx.media3.ui.compose.modifiers.resizeWithContentScale
-import androidx.media3.ui.compose.state.rememberPresentationState
+import androidx.media3.ui.compose.ContentFrame
+import androidx.media3.ui.compose.SURFACE_TYPE_TEXTURE_VIEW
 import com.worldvisionsoft.anotherplayer.player.model.PlaybackPosition
 import com.worldvisionsoft.anotherplayer.player.model.PlayerState
 import kotlinx.coroutines.delay
@@ -58,13 +56,11 @@ fun VideoPlayer(
     onReplay: () -> Unit,
     onGoLive: () -> Unit,
     onRetry: () -> Unit,
+    onOpenSettings: () -> Unit,
+    onToggleFullscreen: () -> Unit,
+    isFullscreen: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    // Media3 tracks whether the surface currently has a frame worth showing, which is not
-    // the same question as whether the player is buffering: a surface can be attached and
-    // ready while the first frame is still decoding.
-    val presentationState = rememberPresentationState(player)
-
     // Controls hide themselves so they stop covering the video, but only while playback is
     // actually running. Hiding them over a paused frame would leave no way back without a
     // blind tap.
@@ -93,23 +89,26 @@ fun VideoPlayer(
             },
         contentAlignment = Alignment.Center,
     ) {
-        // PlayerSurface attaches a surface but does not scale what is drawn into it, so
-        // filling the container makes the video render at its own pixel size in a corner.
-        // The surface has to be sized from the video's dimensions instead. Fit rather than
-        // Crop: letterboxing an unusual aspect ratio is better than silently cropping the
-        // frame the director composed.
-        PlayerSurface(
+        // ContentFrame rather than a bare PlayerSurface: it owns the surface, the content
+        // scaling and the shutter together. Driving those separately left a stale buffer in
+        // a corner of the frame after an orientation change, because the surface was resized
+        // without its previous contents being discarded.
+        //
+        // Fit rather than Crop: letterboxing an unusual aspect ratio is better than silently
+        // cropping the frame the director composed.
+        ContentFrame(
             player = player,
-            surfaceType = SURFACE_TYPE_SURFACE_VIEW,
-            modifier = Modifier.resizeWithContentScale(
-                contentScale = ContentScale.Fit,
-                sourceSizeDp = presentationState.videoSizeDp,
-            ),
+            // A texture-backed surface rather than a SurfaceView. A SurfaceView keeps its
+            // previous buffer when the layout resizes — entering fullscreen or rotating left
+            // a frame from the old size stranded in a corner. A TextureView is part of the
+            // view hierarchy and resizes with it, at the cost of a little more GPU work and
+            // of not supporting protected content. This application plays no protected
+            // content, so that cost is not currently paid; adopting DRM would mean revisiting
+            // this and solving the resize differently.
+            surfaceType = SURFACE_TYPE_TEXTURE_VIEW,
+            contentScale = ContentScale.Fit,
+            modifier = Modifier.fillMaxSize(),
         )
-
-        if (presentationState.coverSurface) {
-            Shutter()
-        }
 
         // Read into a local: `error` is a property of a type from another module, so the
         // compiler cannot smart cast it after the null check.
@@ -142,6 +141,10 @@ fun VideoPlayer(
                     onSeekForward = onSeekForward,
                     onReplay = onReplay,
                     onGoLive = onGoLive,
+                    onOpenSettings = onOpenSettings,
+                    onToggleFullscreen = onToggleFullscreen,
+                    isFullscreen = isFullscreen,
+                    hasSettings = state.tracks.hasAlternatives || state.live == null,
                 )
             }
         }

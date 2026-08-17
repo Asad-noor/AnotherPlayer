@@ -7,6 +7,7 @@ import com.worldvisionsoft.anotherplayer.player.PlaybackController
 import com.worldvisionsoft.anotherplayer.player.model.PlaybackPosition
 import com.worldvisionsoft.anotherplayer.player.model.PlayerMediaItem
 import com.worldvisionsoft.anotherplayer.player.model.PlayerState
+import com.worldvisionsoft.anotherplayer.player.model.TrackChoice
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -85,6 +86,18 @@ internal class FakePlaybackController : PlaybackController {
 
     override fun setPlaybackSpeed(speed: Float) {
         commands += "setPlaybackSpeed:$speed"
+    }
+
+    override fun selectVideoTrack(choice: TrackChoice) {
+        commands += "selectVideoTrack:$choice"
+    }
+
+    override fun selectAudioTrack(choice: TrackChoice) {
+        commands += "selectAudioTrack:$choice"
+    }
+
+    override fun selectTextTrack(choice: TrackChoice) {
+        commands += "selectTextTrack:$choice"
     }
 
     override fun retry() {

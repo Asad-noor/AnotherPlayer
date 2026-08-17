@@ -12,6 +12,10 @@ data class TrackSelectionState(
     val video: List<VideoTrack>,
     val audio: List<AudioTrack>,
     val text: List<TextTrack>,
+    /** What the viewer asked for. See [TrackChoice] for why this is not the same question. */
+    val videoChoice: TrackChoice = TrackChoice.Automatic,
+    val audioChoice: TrackChoice = TrackChoice.Automatic,
+    val textChoice: TrackChoice = TrackChoice.Disabled,
 ) {
     val selectedVideo: VideoTrack?
         get() = video.firstOrNull { it.isSelected }
@@ -25,6 +29,16 @@ data class TrackSelectionState(
     /** True when the stream offers a choice worth presenting to the viewer. */
     val hasAlternatives: Boolean
         get() = video.size > 1 || audio.size > 1 || text.isNotEmpty()
+
+    /** Renditions the device can actually decode. Offering one it cannot is a broken menu. */
+    val playableVideo: List<VideoTrack>
+        get() = video.filter { it.isSupported }
+
+    val playableAudio: List<AudioTrack>
+        get() = audio.filter { it.isSupported }
+
+    val playableText: List<TextTrack>
+        get() = text.filter { it.isSupported }
 
     companion object {
         val Empty =

@@ -18,7 +18,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -123,23 +122,6 @@ internal fun PlayerErrorOverlay(
             }
         }
     }
-}
-
-/**
- * Covers the surface until the first frame is ready.
- *
- * A rendering surface shows whatever was last drawn into it, which on reuse can be a frame
- * from previous content. The shutter is what stops that flashing up.
- */
-@Composable
-internal fun Shutter(modifier: Modifier = Modifier) {
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(Color.Black)
-            // Purely decorative: a screen reader announcing a black rectangle helps nobody.
-            .clearAndSetSemantics { },
-    )
 }
 
 private fun PlayerError.headline(): String = when (this) {

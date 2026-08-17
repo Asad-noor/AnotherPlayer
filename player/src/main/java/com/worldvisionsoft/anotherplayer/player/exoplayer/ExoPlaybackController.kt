@@ -14,6 +14,7 @@ import com.worldvisionsoft.anotherplayer.player.model.PlayerMediaItem
 import com.worldvisionsoft.anotherplayer.player.model.PlayerState
 import com.worldvisionsoft.anotherplayer.player.model.RecoveryReason
 import com.worldvisionsoft.anotherplayer.player.model.RecoveryState
+import com.worldvisionsoft.anotherplayer.player.model.TrackChoice
 import com.worldvisionsoft.anotherplayer.player.model.UNKNOWN_TIME_MS
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -192,6 +193,21 @@ internal class ExoPlaybackController(
     @MainThread
     override fun setPlaybackSpeed(speed: Float) = command("setPlaybackSpeed") {
         player.setPlaybackSpeed(speed.coerceIn(MIN_PLAYBACK_SPEED, MAX_PLAYBACK_SPEED))
+    }
+
+    @MainThread
+    override fun selectVideoTrack(choice: TrackChoice) = command("selectVideoTrack") {
+        TrackSelector.apply(player, C.TRACK_TYPE_VIDEO, choice)
+    }
+
+    @MainThread
+    override fun selectAudioTrack(choice: TrackChoice) = command("selectAudioTrack") {
+        TrackSelector.apply(player, C.TRACK_TYPE_AUDIO, choice)
+    }
+
+    @MainThread
+    override fun selectTextTrack(choice: TrackChoice) = command("selectTextTrack") {
+        TrackSelector.apply(player, C.TRACK_TYPE_TEXT, choice)
     }
 
     @MainThread

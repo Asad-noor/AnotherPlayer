@@ -1,5 +1,6 @@
 package com.worldvisionsoft.anotherplayer.feature.player
 
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -19,6 +20,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -27,6 +29,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleStartEffect
@@ -36,6 +40,8 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.media3.common.Player
 import com.worldvisionsoft.anotherplayer.core.model.Media
 import com.worldvisionsoft.anotherplayer.player.model.PlaybackPosition
+import com.worldvisionsoft.anotherplayer.player.model.TrackChoice
+import com.worldvisionsoft.anotherplayer.player.ui.PlayerSettingsSheet
 import com.worldvisionsoft.anotherplayer.player.ui.VideoPlayer
 import kotlinx.coroutines.flow.StateFlow
 
@@ -65,6 +71,27 @@ internal fun PlayerScreen(
         }
     }
 
+    // Fullscreen hides the system bars rather than merely growing the video. Leaving them
+    // over the picture is what makes a "fullscreen" control feel like it did nothing.
+    val window = activity?.window
+    DisposableEffect(uiState.isFullscreen, window) {
+        val insets = window?.let { WindowInsetsControllerCompat(it, it.decorView) }
+        if (uiState.isFullscreen) {
+            insets?.hide(WindowInsetsCompat.Type.systemBars())
+            insets?.systemBarsBehavior =
+                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        } else {
+            insets?.show(WindowInsetsCompat.Type.systemBars())
+        }
+        // Restored on the way out, so leaving the screen never strands the device without
+        // its system bars.
+        onDispose { insets?.show(WindowInsetsCompat.Type.systemBars()) }
+    }
+
+    // Back leaves fullscreen before it leaves the screen, which is what the gesture means
+    // once the video is filling the display.
+    BackHandler(enabled = uiState.isFullscreen) { viewModel.onToggleFullscreen() }
+
     PlayerContent(
         uiState = uiState,
         player = viewModel.player,
@@ -77,6 +104,13 @@ internal fun PlayerScreen(
         onReplay = viewModel::onReplay,
         onGoLive = viewModel::onGoLive,
         onRetry = viewModel::onRetry,
+        onOpenSettings = viewModel::onOpenSettings,
+        onDismissSettings = viewModel::onDismissSettings,
+        onToggleFullscreen = viewModel::onToggleFullscreen,
+        onVideoChoice = viewModel::onVideoChoice,
+        onAudioChoice = viewModel::onAudioChoice,
+        onTextChoice = viewModel::onTextChoice,
+        onSpeedChange = viewModel::onSpeedChange,
         onControlsVisibilityChange = viewModel::onControlsVisibilityChange,
         modifier = modifier,
     )
@@ -95,6 +129,13 @@ private fun PlayerContent(
     onReplay: () -> Unit,
     onGoLive: () -> Unit,
     onRetry: () -> Unit,
+    onOpenSettings: () -> Unit,
+    onDismissSettings: () -> Unit,
+    onToggleFullscreen: () -> Unit,
+    onVideoChoice: (TrackChoice) -> Unit,
+    onAudioChoice: (TrackChoice) -> Unit,
+    onTextChoice: (TrackChoice) -> Unit,
+    onSpeedChange: (Float) -> Unit,
     onControlsVisibilityChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -104,9 +145,15 @@ private fun PlayerContent(
             .background(MaterialTheme.colorScheme.background),
     ) {
         Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .aspectRatio(uiState.playback.videoDimensions.aspectRatio ?: DEFAULT_ASPECT_RATIO),
+            modifier = if (uiState.isFullscreen) {
+                Modifier.fillMaxSize()
+            } else {
+                Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(
+                        uiState.playback.videoDimensions.aspectRatio ?: DEFAULT_ASPECT_RATIO,
+                    )
+            },
         ) {
             if (uiState.isMediaMissing) {
                 MissingMedia(modifier = Modifier.fillMaxSize())
@@ -130,6 +177,9 @@ private fun PlayerContent(
                     onReplay = onReplay,
                     onGoLive = onGoLive,
                     onRetry = onRetry,
+                    onOpenSettings = onOpenSettings,
+                    onToggleFullscreen = onToggleFullscreen,
+                    isFullscreen = uiState.isFullscreen,
                 )
             }
 
@@ -148,7 +198,9 @@ private fun PlayerContent(
             }
         }
 
-        uiState.media?.let { media ->
+        // The details panel is the first thing to go in fullscreen: the point of the mode is
+        // that nothing competes with the picture.
+        uiState.media?.takeUnless { uiState.isFullscreen }?.let { media ->
             MediaDetails(
                 media = media,
                 modifier = Modifier
@@ -157,6 +209,19 @@ private fun PlayerContent(
                     .padding(20.dp),
             )
         }
+    }
+
+    if (uiState.areSettingsOpen) {
+        PlayerSettingsSheet(
+            tracks = uiState.playback.tracks,
+            playbackSpeed = uiState.playback.playbackSpeed,
+            isLive = uiState.playback.timeline.isLive,
+            onVideoChoice = onVideoChoice,
+            onAudioChoice = onAudioChoice,
+            onTextChoice = onTextChoice,
+            onSpeedChange = onSpeedChange,
+            onDismiss = onDismissSettings,
+        )
     }
 }
 

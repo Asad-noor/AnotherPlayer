@@ -120,7 +120,7 @@
           "format": "Hls",
           "delivery": "OnDemand",
           "year": null,
-          "durationSeconds": 1800,
+          "durationSeconds": 600,
           "genres": [
             "Reference stream",
             "Multi-track"
@@ -135,7 +135,7 @@
           "format": "Hls",
           "delivery": "OnDemand",
           "year": null,
-          "durationSeconds": 1800,
+          "durationSeconds": 600,
           "genres": [
             "Reference stream",
             "HEVC"
@@ -150,7 +150,7 @@
           "format": "Hls",
           "delivery": "OnDemand",
           "year": null,
-          "durationSeconds": 1800,
+          "durationSeconds": 600,
           "genres": [
             "Reference stream",
             "Aspect ratio"

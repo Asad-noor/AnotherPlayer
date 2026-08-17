@@ -11,13 +11,17 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Forward10
+import androidx.compose.material.icons.filled.Fullscreen
+import androidx.compose.material.icons.filled.FullscreenExit
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Replay
 import androidx.compose.material.icons.filled.Replay10
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -62,6 +66,10 @@ internal fun PlayerControls(
     onSeekForward: () -> Unit,
     onReplay: () -> Unit,
     onGoLive: () -> Unit,
+    onOpenSettings: () -> Unit,
+    onToggleFullscreen: () -> Unit,
+    isFullscreen: Boolean,
+    hasSettings: Boolean,
     modifier: Modifier = Modifier,
 ) {
     AnimatedVisibility(
@@ -86,6 +94,35 @@ internal fun PlayerControls(
                     ),
                 ),
         ) {
+            Row(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .safeDrawingPadding()
+                    .padding(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                // Hidden rather than disabled when the stream offers no alternatives: a
+                // permanently dead control is worse than no control.
+                if (hasSettings) {
+                    ControlButton(
+                        icon = Icons.Filled.Tune,
+                        description = "Playback settings",
+                        size = 48.dp,
+                        onClick = onOpenSettings,
+                    )
+                }
+                ControlButton(
+                    icon = if (isFullscreen) {
+                        Icons.Filled.FullscreenExit
+                    } else {
+                        Icons.Filled.Fullscreen
+                    },
+                    description = if (isFullscreen) "Exit fullscreen" else "Enter fullscreen",
+                    size = 48.dp,
+                    onClick = onToggleFullscreen,
+                )
+            }
+
             CentreControls(
                 state = state,
                 onPlayPause = onPlayPause,

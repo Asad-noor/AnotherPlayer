@@ -4,6 +4,7 @@ import androidx.media3.common.Player
 import com.worldvisionsoft.anotherplayer.player.model.PlaybackPosition
 import com.worldvisionsoft.anotherplayer.player.model.PlayerMediaItem
 import com.worldvisionsoft.anotherplayer.player.model.PlayerState
+import com.worldvisionsoft.anotherplayer.player.model.TrackChoice
 import kotlinx.coroutines.flow.StateFlow
 
 /**
@@ -98,6 +99,19 @@ interface PlaybackController {
     fun seekToLiveEdge()
 
     fun setPlaybackSpeed(speed: Float)
+
+    /**
+     * Chooses the video rendition, or hands the decision back to adaptive selection.
+     *
+     * Pinning a rendition is the viewer's choice to make and their bandwidth to bear, so it
+     * is honoured until they change it rather than being overridden when conditions move.
+     */
+    fun selectVideoTrack(choice: TrackChoice)
+
+    fun selectAudioTrack(choice: TrackChoice)
+
+    /** [TrackChoice.Disabled] turns subtitles off, which is the usual default. */
+    fun selectTextTrack(choice: TrackChoice)
 
     /** Re-prepares the current item after a failure. No effect when there is no error. */
     fun retry()

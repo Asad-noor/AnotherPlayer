@@ -11,6 +11,7 @@ import com.worldvisionsoft.anotherplayer.player.PlaybackController
 import com.worldvisionsoft.anotherplayer.player.PlaybackControllerFactory
 import com.worldvisionsoft.anotherplayer.player.model.PlaybackPosition
 import com.worldvisionsoft.anotherplayer.player.model.PlayerState
+import com.worldvisionsoft.anotherplayer.player.model.TrackChoice
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -66,6 +67,8 @@ class PlayerViewModel
                 isResolvingMedia = screen.isResolvingMedia,
                 isMediaMissing = screen.isMediaMissing,
                 areControlsVisible = screen.areControlsVisible,
+                areSettingsOpen = screen.areSettingsOpen,
+                isFullscreen = screen.isFullscreen,
                 playback = playback,
             )
         }.stateIn(
@@ -135,6 +138,46 @@ class PlayerViewModel
             showControls()
         }
 
+        fun onVideoChoice(choice: TrackChoice) {
+            controller.selectVideoTrack(choice)
+            dismissSettings()
+        }
+
+        fun onAudioChoice(choice: TrackChoice) {
+            controller.selectAudioTrack(choice)
+            dismissSettings()
+        }
+
+        fun onTextChoice(choice: TrackChoice) {
+            controller.selectTextTrack(choice)
+            dismissSettings()
+        }
+
+        fun onSpeedChange(speed: Float) {
+            controller.setPlaybackSpeed(speed)
+            dismissSettings()
+        }
+
+        fun onOpenSettings() = screenState.update { it.copy(areSettingsOpen = true) }
+
+        fun onDismissSettings() = dismissSettings()
+
+        /**
+         * Fullscreen is a state change within this screen, not a separate destination. A new
+         * destination would mean a new view model, a new controller and a fresh buffer — the
+         * viewer would watch the stream reload just to make it bigger.
+         */
+        fun onToggleFullscreen() {
+            screenState.update {
+                it.copy(
+                    isFullscreen = !it.isFullscreen,
+                    areControlsVisible = true,
+                )
+            }
+        }
+
+        private fun dismissSettings() = screenState.update { it.copy(areSettingsOpen = false) }
+
         fun onControlsVisibilityChange(visible: Boolean) {
             screenState.update { it.copy(areControlsVisible = visible) }
         }
@@ -172,6 +215,8 @@ class PlayerViewModel
             val isResolvingMedia: Boolean = true,
             val isMediaMissing: Boolean = false,
             val areControlsVisible: Boolean = true,
+            val areSettingsOpen: Boolean = false,
+            val isFullscreen: Boolean = false,
         )
 
         private companion object {
@@ -192,5 +237,7 @@ data class PlayerUiState(
     val isResolvingMedia: Boolean = true,
     val isMediaMissing: Boolean = false,
     val areControlsVisible: Boolean = true,
+    val areSettingsOpen: Boolean = false,
+    val isFullscreen: Boolean = false,
     val playback: PlayerState = PlayerState.Empty,
 )

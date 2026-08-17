@@ -13,6 +13,7 @@ import com.worldvisionsoft.anotherplayer.player.model.PlayerMediaItem
 import com.worldvisionsoft.anotherplayer.player.model.PlayerState
 import com.worldvisionsoft.anotherplayer.player.model.RecoveryState
 import com.worldvisionsoft.anotherplayer.player.model.TextTrack
+import com.worldvisionsoft.anotherplayer.player.model.TrackChoice
 import com.worldvisionsoft.anotherplayer.player.model.TrackSelectionState
 import com.worldvisionsoft.anotherplayer.player.model.UNKNOWN_TIME_MS
 import com.worldvisionsoft.anotherplayer.player.model.VideoDimensions
@@ -63,7 +64,7 @@ internal object PlayerStateMapper {
                 windowDurationMs = window?.durationMs.takeIfSet(),
                 isSeekable = isSeekable,
             ),
-            tracks = player.currentTracks.toTrackSelectionState(),
+            tracks = player.toTrackSelectionState(),
             // While a recovery is in flight the failure is not the viewer's problem, so it
             // is reported as a recovery rather than as an error. The underlying player error
             // is still set; it is deliberately not surfaced.
@@ -103,7 +104,23 @@ internal object PlayerStateMapper {
         return timeline.getWindow(currentMediaItemIndex, Timeline.Window())
     }
 
-    private fun Tracks.toTrackSelectionState(): TrackSelectionState {
+    /**
+     * Choices are read back from the player rather than remembered separately, so a
+     * selection the player rejected or dropped is reported honestly instead of as whatever
+     * was last asked for.
+     */
+    private fun Player.toTrackSelectionState(): TrackSelectionState =
+        currentTracks.toTrackSelectionState(
+            videoChoice = TrackSelector.currentChoice(this, C.TRACK_TYPE_VIDEO),
+            audioChoice = TrackSelector.currentChoice(this, C.TRACK_TYPE_AUDIO),
+            textChoice = TrackSelector.currentChoice(this, C.TRACK_TYPE_TEXT),
+        )
+
+    private fun Tracks.toTrackSelectionState(
+        videoChoice: TrackChoice,
+        audioChoice: TrackChoice,
+        textChoice: TrackChoice,
+    ): TrackSelectionState {
         val video = mutableListOf<VideoTrack>()
         val audio = mutableListOf<AudioTrack>()
         val text = mutableListOf<TextTrack>()
@@ -111,7 +128,7 @@ internal object PlayerStateMapper {
         groups.forEachIndexed { groupIndex, group ->
             for (trackIndex in 0 until group.length) {
                 val format = group.getTrackFormat(trackIndex)
-                val id = format.trackId(group.type, groupIndex, trackIndex)
+                val id = trackIdOf(format, group.type, groupIndex, trackIndex)
                 val isSelected = group.isTrackSelected(trackIndex)
                 val isSupported = group.isTrackSupported(trackIndex)
 
@@ -158,16 +175,11 @@ internal object PlayerStateMapper {
             video = video.sortedByDescending { it.height },
             audio = audio,
             text = text,
+            videoChoice = videoChoice,
+            audioChoice = audioChoice,
+            textChoice = textChoice,
         )
     }
-
-    /**
-     * A stream is not required to give its tracks identifiers, so fall back to a positional
-     * one. It stays stable for as long as the track list does, which is what a selection
-     * needs to survive recomposition.
-     */
-    private fun Format.trackId(type: Int, groupIndex: Int, trackIndex: Int): String =
-        id ?: "$type:$groupIndex:$trackIndex"
 
     /** Media3 reports an average where it has one and a peak otherwise. */
     private fun Format.effectiveBitrate(): Int = when {
