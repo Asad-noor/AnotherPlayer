@@ -43,6 +43,7 @@ internal data class MediaDto(
     val durationSeconds: Int? = null,
     val genres: List<String> = emptyList(),
     val attribution: String,
+    val liveTargetOffsetSeconds: Int? = null,
 )
 
 internal fun CatalogDto.toDomain(): MediaCatalog = MediaCatalog(
@@ -81,6 +82,7 @@ private fun MediaDto.toDomainOrNull(): Media? {
         durationSeconds = durationSeconds,
         genres = genres,
         attribution = attribution,
+        liveTargetOffsetSeconds = liveTargetOffsetSeconds,
     )
 }
 

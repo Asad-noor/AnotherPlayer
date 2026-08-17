@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -24,6 +25,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.worldvisionsoft.anotherplayer.player.model.PlayerError
+import com.worldvisionsoft.anotherplayer.player.model.RecoveryReason
+import com.worldvisionsoft.anotherplayer.player.model.RecoveryState
 
 /**
  * Shown while the first frame is still being prepared.
@@ -159,4 +162,50 @@ private fun PlayerError.explanation(): String = when (this) {
     is PlayerError.Authentication -> "Playback was refused."
     is PlayerError.BehindLiveWindow -> "Playback fell too far behind the live edge."
     is PlayerError.Unknown -> "Something went wrong during playback."
+}
+
+/**
+ * Shown while the player is repairing a failure by itself.
+ *
+ * Says what is happening rather than only that something is. A viewer who can see that the
+ * stream is reconnecting will wait; a bare spinner is indistinguishable from a hang, and is
+ * what makes people force-quit an application that was about to recover.
+ */
+@Composable
+internal fun RecoveringIndicator(
+    recovery: RecoveryState,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier = modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier
+                .background(Color.Black.copy(alpha = 0.6f), RoundedCornerShape(12.dp))
+                .padding(horizontal = 20.dp, vertical = 16.dp)
+                .semantics(mergeDescendants = true) {
+                    liveRegion = LiveRegionMode.Polite
+                    contentDescription = recovery.message()
+                },
+        ) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(32.dp),
+                color = Color.White,
+            )
+            Text(
+                text = recovery.message(),
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.White,
+                textAlign = TextAlign.Center,
+            )
+        }
+    }
+}
+
+private fun RecoveryState.message(): String = when (reason) {
+    RecoveryReason.BehindLiveWindow -> "Rejoining the live stream"
+    RecoveryReason.Network -> "Reconnecting ($attempt of $maxAttempts)"
 }

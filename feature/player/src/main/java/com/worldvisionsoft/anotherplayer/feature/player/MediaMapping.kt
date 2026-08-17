@@ -2,6 +2,7 @@ package com.worldvisionsoft.anotherplayer.feature.player
 
 import com.worldvisionsoft.anotherplayer.core.model.Media
 import com.worldvisionsoft.anotherplayer.core.model.StreamFormat
+import com.worldvisionsoft.anotherplayer.player.model.LiveConfiguration
 import com.worldvisionsoft.anotherplayer.player.model.PlayerMediaItem
 import com.worldvisionsoft.anotherplayer.player.model.StreamKind
 
@@ -20,6 +21,11 @@ internal fun Media.toPlayerMediaItem(): PlayerMediaItem = PlayerMediaItem(
     streamKind = format.toStreamKind(),
     title = title,
     artworkUri = artworkUri,
+    // Only meaningful for live items, and only when the catalogue states one. Left null
+    // otherwise so the stream's own configuration wins.
+    liveConfiguration = liveTargetOffsetSeconds?.let {
+        LiveConfiguration(targetOffsetMs = it * 1_000L)
+    },
 )
 
 private fun StreamFormat.toStreamKind(): StreamKind = when (this) {

@@ -126,6 +126,15 @@ class PlayerViewModel
             controller.retry()
         }
 
+        /**
+         * Returns to the live edge. The controller seeks to the stream's default position
+         * rather than the end of the buffer, which would leave no margin and stall at once.
+         */
+        fun onGoLive() {
+            controller.seekToLiveEdge()
+            showControls()
+        }
+
         fun onControlsVisibilityChange(visible: Boolean) {
             screenState.update { it.copy(areControlsVisible = visible) }
         }

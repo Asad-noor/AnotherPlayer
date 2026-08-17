@@ -75,6 +75,7 @@ internal fun PlayerScreen(
         onSeekBack = viewModel::onSeekBack,
         onSeekForward = viewModel::onSeekForward,
         onReplay = viewModel::onReplay,
+        onGoLive = viewModel::onGoLive,
         onRetry = viewModel::onRetry,
         onControlsVisibilityChange = viewModel::onControlsVisibilityChange,
         modifier = modifier,
@@ -92,6 +93,7 @@ private fun PlayerContent(
     onSeekBack: () -> Unit,
     onSeekForward: () -> Unit,
     onReplay: () -> Unit,
+    onGoLive: () -> Unit,
     onRetry: () -> Unit,
     onControlsVisibilityChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
@@ -126,6 +128,7 @@ private fun PlayerContent(
                     onSeekBack = onSeekBack,
                     onSeekForward = onSeekForward,
                     onReplay = onReplay,
+                    onGoLive = onGoLive,
                     onRetry = onRetry,
                 )
             }

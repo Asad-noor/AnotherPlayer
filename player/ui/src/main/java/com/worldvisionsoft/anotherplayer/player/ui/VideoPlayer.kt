@@ -56,6 +56,7 @@ fun VideoPlayer(
     onSeekBack: () -> Unit,
     onSeekForward: () -> Unit,
     onReplay: () -> Unit,
+    onGoLive: () -> Unit,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -124,8 +125,12 @@ fun VideoPlayer(
             }
 
             else -> {
-                if (state.isRebuffering) {
-                    RebufferingIndicator()
+                // A recovery in progress takes precedence over a plain rebuffer indicator:
+                // both are spinners, but only one of them can explain itself.
+                val recovery = state.recovery
+                when {
+                    recovery != null -> RecoveringIndicator(recovery = recovery)
+                    state.isRebuffering -> RebufferingIndicator()
                 }
                 PlayerControls(
                     state = state,
@@ -136,6 +141,7 @@ fun VideoPlayer(
                     onSeekBack = onSeekBack,
                     onSeekForward = onSeekForward,
                     onReplay = onReplay,
+                    onGoLive = onGoLive,
                 )
             }
         }

@@ -2,6 +2,45 @@
   "version": 1,
   "collections": [
     {
+      "id": "live",
+      "title": "Live Now",
+      "subtitle": "Continuous broadcasts with a sliding availability window",
+      "media": [
+        {
+          "id": "live-unified",
+          "title": "Reference Live Channel",
+          "synopsis": "A continuous broadcast with a sliding window of roughly fifteen minutes, carrying ad-insertion markers and two bitrate renditions. Pause it, then use GO LIVE to rejoin the edge.",
+          "streamUri": "https://demo.unified-streaming.com/k8s/live/stable/scte35.isml/.m3u8",
+          "format": "Hls",
+          "delivery": "Live",
+          "year": null,
+          "durationSeconds": null,
+          "genres": [
+            "Live",
+            "Reference stream"
+          ],
+          "attribution": "Unified Streaming public demo channel",
+          "liveTargetOffsetSeconds": 12
+        },
+        {
+          "id": "live-unified-single",
+          "title": "Live, Single Rendition",
+          "synopsis": "The same broadcast pinned to one rendition, so live behaviour can be observed without adaptive switching changing the picture at the same time.",
+          "streamUri": "https://demo.unified-streaming.com/k8s/live/stable/scte35.isml/scte35-audio_eng=128000-video=1000000.m3u8",
+          "format": "Hls",
+          "delivery": "Live",
+          "year": null,
+          "durationSeconds": null,
+          "genres": [
+            "Live",
+            "Edge case"
+          ],
+          "attribution": "Unified Streaming public demo channel",
+          "liveTargetOffsetSeconds": 12
+        }
+      ]
+    },
+    {
       "id": "open-movies",
       "title": "Open Movies",
       "subtitle": "Creative Commons films from the Blender Foundation",
@@ -15,7 +54,10 @@
           "delivery": "OnDemand",
           "year": 2012,
           "durationSeconds": 734,
-          "genres": ["Science fiction", "Short film"],
+          "genres": [
+            "Science fiction",
+            "Short film"
+          ],
           "attribution": "(CC) Blender Foundation — CC BY 3.0"
         },
         {
@@ -27,7 +69,10 @@
           "delivery": "OnDemand",
           "year": 2010,
           "durationSeconds": 888,
-          "genres": ["Animation", "Fantasy"],
+          "genres": [
+            "Animation",
+            "Fantasy"
+          ],
           "attribution": "(CC) Blender Foundation — CC BY 3.0"
         },
         {
@@ -39,7 +84,10 @@
           "delivery": "OnDemand",
           "year": 2010,
           "durationSeconds": 52,
-          "genres": ["Animation", "Trailer"],
+          "genres": [
+            "Animation",
+            "Trailer"
+          ],
           "attribution": "(CC) Blender Foundation — CC BY 3.0"
         },
         {
@@ -51,7 +99,10 @@
           "delivery": "OnDemand",
           "year": 2012,
           "durationSeconds": 734,
-          "genres": ["Science fiction", "Short film"],
+          "genres": [
+            "Science fiction",
+            "Short film"
+          ],
           "attribution": "(CC) Blender Foundation — CC BY 3.0"
         }
       ]
@@ -70,7 +121,10 @@
           "delivery": "OnDemand",
           "year": null,
           "durationSeconds": 1800,
-          "genres": ["Reference stream", "Multi-track"],
+          "genres": [
+            "Reference stream",
+            "Multi-track"
+          ],
           "attribution": "Apple developer test stream"
         },
         {
@@ -82,7 +136,10 @@
           "delivery": "OnDemand",
           "year": null,
           "durationSeconds": 1800,
-          "genres": ["Reference stream", "HEVC"],
+          "genres": [
+            "Reference stream",
+            "HEVC"
+          ],
           "attribution": "Apple developer test stream"
         },
         {
@@ -94,7 +151,10 @@
           "delivery": "OnDemand",
           "year": null,
           "durationSeconds": 1800,
-          "genres": ["Reference stream", "Aspect ratio"],
+          "genres": [
+            "Reference stream",
+            "Aspect ratio"
+          ],
           "attribution": "Apple developer test stream"
         },
         {
@@ -106,7 +166,10 @@
           "delivery": "OnDemand",
           "year": null,
           "durationSeconds": 65,
-          "genres": ["Short film", "Multi-language"],
+          "genres": [
+            "Short film",
+            "Multi-language"
+          ],
           "attribution": "Shaka Player demo asset"
         }
       ]
@@ -125,7 +188,9 @@
           "delivery": "OnDemand",
           "year": null,
           "durationSeconds": 734,
-          "genres": ["Reference stream"],
+          "genres": [
+            "Reference stream"
+          ],
           "attribution": "Mux public test stream"
         },
         {
@@ -137,7 +202,9 @@
           "delivery": "OnDemand",
           "year": null,
           "durationSeconds": 888,
-          "genres": ["Reference stream"],
+          "genres": [
+            "Reference stream"
+          ],
           "attribution": "Mux public test stream"
         },
         {
@@ -149,7 +216,10 @@
           "delivery": "OnDemand",
           "year": null,
           "durationSeconds": null,
-          "genres": ["Reference stream", "Edge case"],
+          "genres": [
+            "Reference stream",
+            "Edge case"
+          ],
           "attribution": "Mux public test stream"
         },
         {
@@ -161,7 +231,10 @@
           "delivery": "OnDemand",
           "year": null,
           "durationSeconds": null,
-          "genres": ["Reference stream", "Edge case"],
+          "genres": [
+            "Reference stream",
+            "Edge case"
+          ],
           "attribution": "Mux public test stream"
         }
       ]

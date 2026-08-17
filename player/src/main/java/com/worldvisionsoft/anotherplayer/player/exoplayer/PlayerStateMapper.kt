@@ -11,6 +11,7 @@ import com.worldvisionsoft.anotherplayer.player.model.PlaybackState
 import com.worldvisionsoft.anotherplayer.player.model.PlaybackTimeline
 import com.worldvisionsoft.anotherplayer.player.model.PlayerMediaItem
 import com.worldvisionsoft.anotherplayer.player.model.PlayerState
+import com.worldvisionsoft.anotherplayer.player.model.RecoveryState
 import com.worldvisionsoft.anotherplayer.player.model.TextTrack
 import com.worldvisionsoft.anotherplayer.player.model.TrackSelectionState
 import com.worldvisionsoft.anotherplayer.player.model.UNKNOWN_TIME_MS
@@ -39,6 +40,7 @@ internal object PlayerStateMapper {
         player: Player,
         mediaItem: PlayerMediaItem?,
         hasRenderedFirstFrame: Boolean,
+        recovery: RecoveryState?,
     ): PlayerState {
         val window = player.currentWindowOrNull()
         val isLive = player.isCurrentMediaItemLive
@@ -62,7 +64,17 @@ internal object PlayerStateMapper {
                 isSeekable = isSeekable,
             ),
             tracks = player.currentTracks.toTrackSelectionState(),
-            error = player.playerError?.let(PlaybackErrorMapper::map),
+            // While a recovery is in flight the failure is not the viewer's problem, so it
+            // is reported as a recovery rather than as an error. The underlying player error
+            // is still set; it is deliberately not surfaced.
+            error = if (recovery !=
+                null
+            ) {
+                null
+            } else {
+                player.playerError?.let(PlaybackErrorMapper::map)
+            },
+            recovery = recovery,
             playbackSpeed = player.playbackParameters.speed,
             videoDimensions = VideoDimensions(
                 width = player.videoSize.width,

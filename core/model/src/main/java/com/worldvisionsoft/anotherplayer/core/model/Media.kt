@@ -26,6 +26,15 @@ data class Media(
      * with the item is also what a real service needs in order to display it correctly.
      */
     val attribution: String,
+    /**
+     * How far behind the live edge playback should aim to sit, for live items.
+     *
+     * Declared per item because a stream is not required to state one, and any fallback is
+     * necessarily a guess: aim too close to the edge and the stream stalls on every hiccup,
+     * too far back and the viewer is behind for no reason. It is also the latency-versus-
+     * stability trade-off a product should be able to make deliberately.
+     */
+    val liveTargetOffsetSeconds: Int? = null,
 ) {
     init {
         require(id.isNotBlank()) { "Media id must not be blank" }

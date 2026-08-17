@@ -19,7 +19,10 @@ data class PlayerState(
     /** Present only while the current item is a live stream. */
     val live: LiveState?,
     val tracks: TrackSelectionState,
+    /** Set only when the failure is being surfaced. Null while [recovery] is in progress. */
     val error: PlayerError?,
+    /** Set while an automatic recovery is in flight, in which case [error] is null. */
+    val recovery: RecoveryState?,
     val playbackSpeed: Float,
     val videoDimensions: VideoDimensions,
 ) {
@@ -31,6 +34,10 @@ data class PlayerState(
     val isRebuffering: Boolean
         get() = playback is PlaybackState.Buffering && !playback.isInitial
 
+    /** True while the player is repairing a failure without the viewer needing to act. */
+    val isRecovering: Boolean
+        get() = recovery != null
+
     companion object {
         val Empty = PlayerState(
             playback = PlaybackState.Idle,
@@ -40,6 +47,7 @@ data class PlayerState(
             live = null,
             tracks = TrackSelectionState.Empty,
             error = null,
+            recovery = null,
             playbackSpeed = 1f,
             videoDimensions = VideoDimensions.Unknown,
         )

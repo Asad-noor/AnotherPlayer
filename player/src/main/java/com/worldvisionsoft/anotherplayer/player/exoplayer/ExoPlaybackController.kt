@@ -9,11 +9,15 @@ import androidx.media3.exoplayer.ExoPlayer
 import com.worldvisionsoft.anotherplayer.player.PlaybackController
 import com.worldvisionsoft.anotherplayer.player.PlaybackLogger
 import com.worldvisionsoft.anotherplayer.player.model.PlaybackPosition
+import com.worldvisionsoft.anotherplayer.player.model.PlayerError
 import com.worldvisionsoft.anotherplayer.player.model.PlayerMediaItem
 import com.worldvisionsoft.anotherplayer.player.model.PlayerState
+import com.worldvisionsoft.anotherplayer.player.model.RecoveryReason
+import com.worldvisionsoft.anotherplayer.player.model.RecoveryState
 import com.worldvisionsoft.anotherplayer.player.model.UNKNOWN_TIME_MS
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
@@ -24,6 +28,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 /**
  * The ExoPlayer-backed [PlaybackController].
@@ -60,6 +65,13 @@ internal class ExoPlaybackController(
 
     private var isReleased = false
 
+    private val recoveryPolicy = PlaybackRecoveryPolicy()
+
+    /** Reset when playback recovers, so a later unrelated failure gets its own budget. */
+    private var recoveryAttempts = 0
+    private var recoveryState: RecoveryState? = null
+    private var recoveryJob: Job? = null
+
     private val _state = MutableStateFlow(PlayerState.Empty)
     override val state: StateFlow<PlayerState> = _state.asStateFlow()
 
@@ -94,6 +106,12 @@ internal class ExoPlaybackController(
             if (events.contains(Player.EVENT_RENDERED_FIRST_FRAME)) {
                 hasRenderedFirstFrame = true
             }
+            // Playback is running again, so the recovery that got it here is finished and the
+            // next unrelated failure starts with a full budget rather than an exhausted one.
+            if (player.playbackState == Player.STATE_READY && recoveryState != null) {
+                logger.debug("Recovered after $recoveryAttempts attempt(s)")
+                clearRecovery()
+            }
             publishState()
         }
 
@@ -104,6 +122,7 @@ internal class ExoPlaybackController(
                 message = "Playback failed: ${error.errorCodeName} for item ${currentItem?.id}",
                 cause = error,
             )
+            recoverFrom(PlaybackErrorMapper.map(error))
         }
     }
 
@@ -118,6 +137,7 @@ internal class ExoPlaybackController(
             logger.debug("Preparing ${item.id} (${item.streamKind})")
             currentItem = item
             hasRenderedFirstFrame = false
+            clearRecovery()
 
             player.setMediaItem(
                 MediaItemFactory.create(item),
@@ -178,6 +198,9 @@ internal class ExoPlaybackController(
     override fun retry() = command("retry") {
         if (player.playerError != null) {
             logger.debug("Retrying ${currentItem?.id}")
+            // A viewer asking again is a fresh start, not a continuation of the automatic
+            // attempts that already gave up.
+            clearRecovery()
             player.prepare()
         }
     }
@@ -209,11 +232,68 @@ internal class ExoPlaybackController(
         publishState()
     }
 
+    /**
+     * Applies the recovery policy to a failure.
+     *
+     * Recovery happens here rather than in the screen so that every surface using this
+     * player behaves identically, and so that a viewer never sees an error dialog for
+     * something the player is already repairing.
+     */
+    private fun recoverFrom(error: PlayerError) {
+        when (val action = recoveryPolicy.decide(error, recoveryAttempts)) {
+            is RecoveryAction.RejoinLiveEdge -> {
+                logger.warning(
+                    "Behind the live window, rejoining " +
+                        "(attempt ${action.attempt} of ${action.maxAttempts})",
+                )
+                beginRecovery(action.attempt, action.maxAttempts, action.reason)
+                // Immediate, and to the default position rather than the end of the buffer:
+                // the stream is fine and the viewer is simply behind it, so any delay only
+                // widens the gap recovery exists to close.
+                player.seekToDefaultPosition()
+                player.prepare()
+            }
+
+            is RecoveryAction.RetryAfter -> {
+                logger.warning(
+                    "Retrying in ${action.delayMs}ms " +
+                        "(attempt ${action.attempt} of ${action.maxAttempts})",
+                )
+                beginRecovery(action.attempt, action.maxAttempts, action.reason)
+                recoveryJob?.cancel()
+                recoveryJob = scope.launch {
+                    delay(action.delayMs)
+                    player.prepare()
+                }
+            }
+
+            RecoveryAction.Surface -> {
+                logger.error("Giving up after $recoveryAttempts recovery attempt(s)")
+                clearRecovery()
+                publishState()
+            }
+        }
+    }
+
+    private fun beginRecovery(attempt: Int, maxAttempts: Int, reason: RecoveryReason) {
+        recoveryAttempts = attempt
+        recoveryState = RecoveryState(attempt = attempt, maxAttempts = maxAttempts, reason = reason)
+        publishState()
+    }
+
+    private fun clearRecovery() {
+        recoveryJob?.cancel()
+        recoveryJob = null
+        recoveryAttempts = 0
+        recoveryState = null
+    }
+
     private fun publishState() {
         _state.value = PlayerStateMapper.map(
             player = player,
             mediaItem = currentItem,
             hasRenderedFirstFrame = hasRenderedFirstFrame,
+            recovery = recoveryState,
         )
     }
 

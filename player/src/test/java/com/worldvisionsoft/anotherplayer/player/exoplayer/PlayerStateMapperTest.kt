@@ -8,6 +8,8 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.worldvisionsoft.anotherplayer.player.model.PlaybackState
 import com.worldvisionsoft.anotherplayer.player.model.PlayerError
 import com.worldvisionsoft.anotherplayer.player.model.PlayerMediaItem
+import com.worldvisionsoft.anotherplayer.player.model.RecoveryReason
+import com.worldvisionsoft.anotherplayer.player.model.RecoveryState
 import com.worldvisionsoft.anotherplayer.player.model.StreamKind
 import com.worldvisionsoft.anotherplayer.player.model.UNKNOWN_TIME_MS
 import org.junit.After
@@ -215,9 +217,41 @@ class PlayerStateMapperTest {
         assertEquals(item, map().mediaItem)
     }
 
-    private fun map(hasRenderedFirstFrame: Boolean = false) = PlayerStateMapper.map(
+    @Test
+    fun `a failure being recovered from is reported as a recovery, not an error`() {
+        player.setState(
+            FakePlayer.state(
+                playbackState = Player.STATE_IDLE,
+                playerError = PlaybackException(
+                    null,
+                    null,
+                    PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW,
+                ),
+            ),
+        )
+
+        val state = map(
+            recovery = RecoveryState(
+                attempt = 1,
+                maxAttempts = 3,
+                reason = RecoveryReason.BehindLiveWindow,
+            ),
+        )
+
+        // Showing a failure for something the player is already repairing makes a working
+        // product look broken.
+        assertNull(state.error)
+        assertTrue(state.isRecovering)
+        assertEquals(1, state.recovery?.attempt)
+    }
+
+    private fun map(
+        hasRenderedFirstFrame: Boolean = false,
+        recovery: RecoveryState? = null,
+    ) = PlayerStateMapper.map(
         player = player,
         mediaItem = item,
         hasRenderedFirstFrame = hasRenderedFirstFrame,
+        recovery = recovery,
     )
 }

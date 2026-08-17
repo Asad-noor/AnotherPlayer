@@ -39,6 +39,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.worldvisionsoft.anotherplayer.player.model.LiveState
 import com.worldvisionsoft.anotherplayer.player.model.PlaybackPosition
 import com.worldvisionsoft.anotherplayer.player.model.PlaybackState
 import com.worldvisionsoft.anotherplayer.player.model.PlayerState
@@ -60,6 +61,7 @@ internal fun PlayerControls(
     onSeekBack: () -> Unit,
     onSeekForward: () -> Unit,
     onReplay: () -> Unit,
+    onGoLive: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     AnimatedVisibility(
@@ -96,7 +98,9 @@ internal fun PlayerControls(
             ProgressControls(
                 position = position,
                 isSeekable = state.timeline.isSeekable,
+                live = state.live,
                 onSeekTo = onSeekTo,
+                onGoLive = onGoLive,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .padding(horizontal = 12.dp, vertical = 8.dp),
@@ -190,7 +194,9 @@ private fun ControlButton(
 private fun ProgressControls(
     position: PlaybackPosition,
     isSeekable: Boolean,
+    live: LiveState?,
     onSeekTo: (Long) -> Unit,
+    onGoLive: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var scrubFraction by remember { mutableStateOf<Float?>(null) }
@@ -222,19 +228,30 @@ private fun ProgressControls(
         )
 
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 4.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
-                text = formatPlaybackTime(position.positionMs, showHours),
-                style = MaterialTheme.typography.labelMedium,
-                color = Color.White,
-            )
-            Text(
-                text = formatPlaybackTime(position.durationMs, showHours),
-                style = MaterialTheme.typography.labelMedium,
-                color = Color.White.copy(alpha = 0.7f),
-            )
+            if (live != null) {
+                // A live stream has no total running time to count towards, so the position
+                // and duration pair would be meaningless. What matters is whether the viewer
+                // is at the edge and, if not, by how much.
+                LiveBadge(live = live, onGoLive = onGoLive)
+                LiveOffsetLabel(live = live)
+            } else {
+                Text(
+                    text = formatPlaybackTime(position.positionMs, showHours),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = Color.White,
+                )
+                Text(
+                    text = formatPlaybackTime(position.durationMs, showHours),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = Color.White.copy(alpha = 0.7f),
+                )
+            }
         }
     }
 }
