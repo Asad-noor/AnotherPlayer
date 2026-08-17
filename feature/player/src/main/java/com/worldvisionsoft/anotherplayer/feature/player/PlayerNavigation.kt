@@ -3,7 +3,6 @@ package com.worldvisionsoft.anotherplayer.feature.player
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
-import androidx.navigation.toRoute
 import kotlinx.serialization.Serializable
 
 /**
@@ -18,8 +17,9 @@ data class PlayerRoute(
 fun NavController.navigateToPlayer(mediaId: String) = navigate(PlayerRoute(mediaId))
 
 fun NavGraphBuilder.playerScreen(onBack: () -> Unit) {
-    composable<PlayerRoute> { backStackEntry ->
-        val route = backStackEntry.toRoute<PlayerRoute>()
-        PlayerScreen(mediaId = route.mediaId, onBack = onBack)
+    composable<PlayerRoute> {
+        // The identifier is not read here: the view model resolves it from its
+        // SavedStateHandle, which is also what survives process death.
+        PlayerScreen(onBack = onBack)
     }
 }

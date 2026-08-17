@@ -2,6 +2,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools" >
 
+    <!-- Every stream in the catalogue is fetched over the network. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Read before playback so a failure can be reported as "no connection" rather than
+         as a generic stream error. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
     <application
         android:name=".AnotherPlayerApplication"
         android:allowBackup="true"

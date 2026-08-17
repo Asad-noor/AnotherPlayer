@@ -15,17 +15,31 @@ data class Media(
     val artworkUri: String?,
     val delivery: MediaDelivery,
     val format: StreamFormat,
+    val year: Int?,
+    val durationSeconds: Int?,
+    val genres: List<String>,
+    /**
+     * Who the work belongs to and under what licence.
+     *
+     * Carried on every item rather than kept in a footnote: most of this catalogue is
+     * Creative Commons material that requires attribution, and rights metadata that travels
+     * with the item is also what a real service needs in order to display it correctly.
+     */
+    val attribution: String,
 ) {
     init {
         require(id.isNotBlank()) { "Media id must not be blank" }
         require(streamUri.isNotBlank()) { "Media streamUri must not be blank for id '$id'" }
     }
+
+    val isLive: Boolean
+        get() = delivery == MediaDelivery.Live
 }
 
 /**
- * Whether the item is a fixed recording or an ongoing broadcast. This is catalog metadata
- * and is used to present the item before playback begins; once playing, whether the stream
- * is actually live is determined from the player rather than from this value.
+ * Whether the item is a fixed recording or an ongoing broadcast. This is catalogue metadata
+ * used to present the item before playback begins; once playing, whether the stream is
+ * actually live is determined from the player rather than from this value.
  */
 enum class MediaDelivery {
     OnDemand,
@@ -36,4 +50,23 @@ enum class StreamFormat {
     Hls,
     Dash,
     Progressive,
+}
+
+/** A titled row of related items, as a streaming service presents its catalogue. */
+data class MediaCollection(
+    val id: String,
+    val title: String,
+    val subtitle: String,
+    val media: List<Media>,
+)
+
+data class MediaCatalog(
+    val collections: List<MediaCollection>,
+) {
+    val allMedia: List<Media>
+        get() = collections.flatMap { it.media }.distinctBy { it.id }
+
+    companion object {
+        val Empty = MediaCatalog(collections = emptyList())
+    }
 }

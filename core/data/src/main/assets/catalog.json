@@ -1,0 +1,170 @@
+{
+  "version": 1,
+  "collections": [
+    {
+      "id": "open-movies",
+      "title": "Open Movies",
+      "subtitle": "Creative Commons films from the Blender Foundation",
+      "media": [
+        {
+          "id": "tears-of-steel",
+          "title": "Tears of Steel",
+          "synopsis": "A live-action science fiction short combining actors with computer-generated effects, produced to test and develop Blender's visual effects pipeline.",
+          "streamUri": "https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8",
+          "format": "Hls",
+          "delivery": "OnDemand",
+          "year": 2012,
+          "durationSeconds": 734,
+          "genres": ["Science fiction", "Short film"],
+          "attribution": "(CC) Blender Foundation — CC BY 3.0"
+        },
+        {
+          "id": "sintel-dash",
+          "title": "Sintel",
+          "synopsis": "An animated fantasy short following a lone traveller searching for a dragon. Delivered over DASH rather than HLS.",
+          "streamUri": "https://storage.googleapis.com/shaka-demo-assets/sintel/dash.mpd",
+          "format": "Dash",
+          "delivery": "OnDemand",
+          "year": 2010,
+          "durationSeconds": 888,
+          "genres": ["Animation", "Fantasy"],
+          "attribution": "(CC) Blender Foundation — CC BY 3.0"
+        },
+        {
+          "id": "sintel-trailer",
+          "title": "Sintel (Trailer)",
+          "synopsis": "The teaser for the animated short, served as a single progressive file rather than an adaptive stream.",
+          "streamUri": "https://media.w3.org/2010/05/sintel/trailer.mp4",
+          "format": "Progressive",
+          "delivery": "OnDemand",
+          "year": 2010,
+          "durationSeconds": 52,
+          "genres": ["Animation", "Trailer"],
+          "attribution": "(CC) Blender Foundation — CC BY 3.0"
+        },
+        {
+          "id": "tears-of-steel-dash",
+          "title": "Tears of Steel (DASH)",
+          "synopsis": "The same film delivered over DASH, useful for comparing how the player behaves across streaming formats.",
+          "streamUri": "https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.mpd",
+          "format": "Dash",
+          "delivery": "OnDemand",
+          "year": 2012,
+          "durationSeconds": 734,
+          "genres": ["Science fiction", "Short film"],
+          "attribution": "(CC) Blender Foundation — CC BY 3.0"
+        }
+      ]
+    },
+    {
+      "id": "adaptive-showcase",
+      "title": "Adaptive Streaming",
+      "subtitle": "Multi-bitrate ladders with alternate audio and subtitle tracks",
+      "media": [
+        {
+          "id": "bipbop-advanced",
+          "title": "Advanced Stream",
+          "synopsis": "A multi-variant reference stream carrying several bitrate renditions alongside alternate audio and subtitle tracks. The most demanding item here for track selection.",
+          "streamUri": "https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_ts/master.m3u8",
+          "format": "Hls",
+          "delivery": "OnDemand",
+          "year": null,
+          "durationSeconds": 1800,
+          "genres": ["Reference stream", "Multi-track"],
+          "attribution": "Apple developer test stream"
+        },
+        {
+          "id": "bipbop-hevc",
+          "title": "HEVC Ladder",
+          "synopsis": "The same reference content encoded with HEVC, which exercises a different decoder path from the H.264 renditions.",
+          "streamUri": "https://devstreaming-cdn.apple.com/videos/streaming/examples/bipbop_adv_example_hevc/master.m3u8",
+          "format": "Hls",
+          "delivery": "OnDemand",
+          "year": null,
+          "durationSeconds": 1800,
+          "genres": ["Reference stream", "HEVC"],
+          "attribution": "Apple developer test stream"
+        },
+        {
+          "id": "bipbop-4x3",
+          "title": "4:3 Aspect Ratio",
+          "synopsis": "A stream in a 4:3 aspect ratio, which checks that the rendering surface sizes itself from the video rather than assuming widescreen.",
+          "streamUri": "https://devstreaming-cdn.apple.com/videos/streaming/examples/bipbop_4x3/bipbop_4x3_variant.m3u8",
+          "format": "Hls",
+          "delivery": "OnDemand",
+          "year": null,
+          "durationSeconds": 1800,
+          "genres": ["Reference stream", "Aspect ratio"],
+          "attribution": "Apple developer test stream"
+        },
+        {
+          "id": "angel-one",
+          "title": "Angel One",
+          "synopsis": "A short film packaged as an HLS ladder with several audio languages, useful for exercising audio track switching.",
+          "streamUri": "https://storage.googleapis.com/shaka-demo-assets/angel-one-hls/hls.m3u8",
+          "format": "Hls",
+          "delivery": "OnDemand",
+          "year": null,
+          "durationSeconds": 65,
+          "genres": ["Short film", "Multi-language"],
+          "attribution": "Shaka Player demo asset"
+        }
+      ]
+    },
+    {
+      "id": "test-bench",
+      "title": "Test Bench",
+      "subtitle": "Streams that provoke specific playback behaviour",
+      "media": [
+        {
+          "id": "mux-tos",
+          "title": "Smooth Streaming Source",
+          "synopsis": "A ladder repackaged from a Smooth Streaming source, which puts the manifest parser on a less common path.",
+          "streamUri": "https://test-streams.mux.dev/tos_ismc/main.m3u8",
+          "format": "Hls",
+          "delivery": "OnDemand",
+          "year": null,
+          "durationSeconds": 734,
+          "genres": ["Reference stream"],
+          "attribution": "Mux public test stream"
+        },
+        {
+          "id": "mux-x36xhzz",
+          "title": "Standard Ladder",
+          "synopsis": "A conventional multi-bitrate ladder. The most ordinary stream in the catalogue, and the right baseline when something looks wrong elsewhere.",
+          "streamUri": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+          "format": "Hls",
+          "delivery": "OnDemand",
+          "year": null,
+          "durationSeconds": 888,
+          "genres": ["Reference stream"],
+          "attribution": "Mux public test stream"
+        },
+        {
+          "id": "mux-pts-shift",
+          "title": "Shifted Timestamps",
+          "synopsis": "A stream whose presentation timestamps do not start at zero, which is where naive progress calculations tend to break.",
+          "streamUri": "https://test-streams.mux.dev/pts_shift/master.m3u8",
+          "format": "Hls",
+          "delivery": "OnDemand",
+          "year": null,
+          "durationSeconds": null,
+          "genres": ["Reference stream", "Edge case"],
+          "attribution": "Mux public test stream"
+        },
+        {
+          "id": "mux-test-001",
+          "title": "Single Rendition",
+          "synopsis": "A stream with one rendition and nothing to adapt between, which is the case a quality selector must not offer a choice for.",
+          "streamUri": "https://test-streams.mux.dev/test_001/stream.m3u8",
+          "format": "Hls",
+          "delivery": "OnDemand",
+          "year": null,
+          "durationSeconds": null,
+          "genres": ["Reference stream", "Edge case"],
+          "attribution": "Mux public test stream"
+        }
+      ]
+    }
+  ]
+}

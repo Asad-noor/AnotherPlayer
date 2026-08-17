@@ -1,4 +1,4 @@
-package com.worldvisionsoft.anotherplayer.di
+package com.worldvisionsoft.anotherplayer.core.data.di
 
 import dagger.Module
 import dagger.Provides
@@ -12,15 +12,16 @@ import javax.inject.Qualifier
 @Retention(AnnotationRetention.BINARY)
 annotation class IoDispatcher
 
-@Qualifier
-@Retention(AnnotationRetention.BINARY)
-annotation class DefaultDispatcher
-
 /**
  * Dispatchers are injected rather than referenced directly so that tests can substitute a
- * deterministic scheduler. Media3 requires that the player is only ever touched from the
- * thread it was built on, so no main dispatcher is provided here: player interaction goes
- * through the playback module, which owns that constraint.
+ * deterministic scheduler.
+ *
+ * They live here, in the lowest module that needs them, rather than in a shared
+ * infrastructure module created in advance. If a second module needs its own dispatcher
+ * that this one does not supply, that is the point to extract them.
+ *
+ * No main dispatcher is provided: player access is thread-affine and that constraint belongs
+ * to the playback module, which owns it.
  */
 @Module
 @InstallIn(SingletonComponent::class)
@@ -28,8 +29,4 @@ internal object CoroutineDispatchersModule {
     @Provides
     @IoDispatcher
     fun provideIoDispatcher(): CoroutineDispatcher = Dispatchers.IO
-
-    @Provides
-    @DefaultDispatcher
-    fun provideDefaultDispatcher(): CoroutineDispatcher = Dispatchers.Default
 }

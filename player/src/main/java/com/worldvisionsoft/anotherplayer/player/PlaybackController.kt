@@ -45,6 +45,16 @@ interface PlaybackController {
     val position: StateFlow<PlaybackPosition>
 
     /**
+     * Reads the current position once, without subscribing.
+     *
+     * [position] only produces values while it is collected, which is what keeps it cheap.
+     * Saving playback position for process death is a one-shot read at a moment when nothing
+     * is collecting, so it needs its own accessor rather than the last value of a flow that
+     * may never have run.
+     */
+    fun currentPosition(): PlaybackPosition
+
+    /**
      * The underlying Media3 player, exposed for one purpose: attaching a rendering surface,
      * which `media3-ui-compose` cannot do without a real `Player`.
      *

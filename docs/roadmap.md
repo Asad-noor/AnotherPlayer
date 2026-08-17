@@ -12,8 +12,8 @@ what has been deliberately deferred.
 | 1 | Architecture | Complete |
 | 2 | Project foundation | Complete |
 | 3 | Player core | Complete |
-| 4 | Video playback (VOD) | Next |
-| 5 | Live playback | Planned |
+| 4 | Video playback (VOD) | Complete |
+| 5 | Live playback | Next |
 | 6 | Advanced player | Planned |
 | 7 | MediaSession evaluation | Planned |
 | 8 | Test hardening | Planned |
@@ -166,6 +166,11 @@ interruption, and returns to the live edge after a long pause.
 - Orientation behaviour.
 - Picture-in-picture, if it can be justified rather than merely demonstrated.
 - Remote catalog source, proving the repository abstraction introduced in Phase 4.
+- Fix the stale surface buffer left in a corner of the frame after an orientation change.
+  Playback and scaling are correct either side of the change; the artefact is a `SurfaceView`
+  buffer that is not reallocated on resize. Candidate fixes are Media3's `ContentFrame`,
+  which manages the surface and its shutter together, or a texture-backed surface, which
+  resizes cleanly at the cost of forfeiting protected-content playback.
 
 **Exit criteria.** Track selection and fullscreen work without interrupting playback.
 

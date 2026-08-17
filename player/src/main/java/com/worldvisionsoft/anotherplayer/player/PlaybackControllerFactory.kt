@@ -1,11 +1,5 @@
 package com.worldvisionsoft.anotherplayer.player
 
-import android.content.Context
-import com.worldvisionsoft.anotherplayer.player.exoplayer.ExoPlaybackController
-import com.worldvisionsoft.anotherplayer.player.exoplayer.PlaybackPlayerFactory
-import dagger.hilt.android.qualifiers.ApplicationContext
-import javax.inject.Inject
-
 /**
  * Creates [PlaybackController] instances.
  *
@@ -16,15 +10,12 @@ import javax.inject.Inject
  *
  * Each call returns an independent controller, so two player screens never contend for one.
  *
+ * An interface rather than a concrete class so that a view model test can supply a
+ * controller it can inspect, without a real player and without a mocking framework.
+ *
  * Must be called from the main thread: the returned controller inherits that thread as the
  * only one it may be accessed from.
  */
-class PlaybackControllerFactory
-    @Inject
-    constructor(
-        @param:ApplicationContext private val context: Context,
-        private val logger: PlaybackLogger,
-    ) {
-        fun create(): PlaybackController =
-            ExoPlaybackController(PlaybackPlayerFactory.create(context), logger)
-    }
+fun interface PlaybackControllerFactory {
+    fun create(): PlaybackController
+}

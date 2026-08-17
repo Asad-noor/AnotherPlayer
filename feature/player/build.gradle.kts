@@ -16,5 +16,11 @@ dependencies {
     implementation(projects.core.data)
     implementation(projects.core.designsystem)
 
+    // LocalActivity, needed to tell a configuration change apart from a real stop.
+    implementation(libs.androidx.activity.compose)
+
     testImplementation(projects.core.testing)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.core)
+    testImplementation(libs.androidx.test.junit)
 }

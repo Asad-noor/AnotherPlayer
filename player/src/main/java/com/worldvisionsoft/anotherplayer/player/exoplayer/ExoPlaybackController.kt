@@ -81,6 +81,9 @@ internal class ExoPlaybackController(
 
     override val mediaPlayer: Player get() = player
 
+    @MainThread
+    override fun currentPosition(): PlaybackPosition = readPosition()
+
     private val listener = object : Player.Listener {
         /**
          * A single consolidated callback for a batch of changes. Media3 invokes it once

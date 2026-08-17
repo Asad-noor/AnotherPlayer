@@ -22,6 +22,9 @@ plugins {
 val ktlintRules = mapOf(
     "ktlint_standard_multiline-expression-wrapping" to "disabled",
     "ktlint_standard_function-signature" to "disabled",
+    // Composable functions are PascalCase by convention and test names are backticked
+    // sentences. Neither is what this rule exists to catch.
+    "ktlint_standard_function-naming" to "disabled",
 )
 
 // Formatting is applied from the root rather than from a convention plugin so that it also
