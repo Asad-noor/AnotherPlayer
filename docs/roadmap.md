@@ -9,9 +9,9 @@ what has been deliberately deferred.
 | Phase | Title | Status |
 | ----- | ----------------------------- | ----------- |
 | 0 | Repository inspection | Complete |
-| 1 | Architecture | In progress |
-| 2 | Project foundation | Planned |
-| 3 | Player core | Planned |
+| 1 | Architecture | Complete |
+| 2 | Project foundation | Complete |
+| 3 | Player core | Next |
 | 4 | Video playback (VOD) | Planned |
 | 5 | Live playback | Planned |
 | 6 | Advanced player | Planned |
