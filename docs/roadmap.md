@@ -11,8 +11,8 @@ what has been deliberately deferred.
 | 0 | Repository inspection | Complete |
 | 1 | Architecture | Complete |
 | 2 | Project foundation | Complete |
-| 3 | Player core | Next |
-| 4 | Video playback (VOD) | Planned |
+| 3 | Player core | Complete |
+| 4 | Video playback (VOD) | Next |
 | 5 | Live playback | Planned |
 | 6 | Advanced player | Planned |
 | 7 | MediaSession evaluation | Planned |

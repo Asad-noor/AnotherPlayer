@@ -70,8 +70,6 @@ interface PlaybackController {
     fun seekToLiveEdge()
 
     fun setPlaybackSpeed(speed: Float)
-    fun selectTrack(selection: TrackSelection)
-
     fun retry()
     fun release()
 }
@@ -96,6 +94,11 @@ So the exception is granted, and then made as narrow as possible:
 This is a real trade-off rather than a free one. The alternative — a fully opaque
 abstraction — buys stricter encapsulation and costs a reimplementation of surface handling
 that would be worse than the library's. See ADR 0002.
+
+`PlayerState` reports the tracks a stream offers, but changing the selection is not part of
+this interface yet. Doing it properly means modelling an automatic option that hands control
+back to adaptive selection, which is more than an exposed setter, so it arrives with the
+track selection user interface rather than as a method that only half works.
 
 ### Why there is no command type
 
