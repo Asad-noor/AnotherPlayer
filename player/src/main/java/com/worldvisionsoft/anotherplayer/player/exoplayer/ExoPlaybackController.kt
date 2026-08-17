@@ -5,7 +5,6 @@ import androidx.media3.common.C
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
-import androidx.media3.exoplayer.ExoPlayer
 import com.worldvisionsoft.anotherplayer.player.PlaybackController
 import com.worldvisionsoft.anotherplayer.player.PlaybackLogger
 import com.worldvisionsoft.anotherplayer.player.model.PlaybackPosition
@@ -34,10 +33,15 @@ import kotlinx.coroutines.launch
 /**
  * The ExoPlayer-backed [PlaybackController].
  *
- * Everything ExoPlayer-specific is contained here and in this package. Swapping the
- * implementation — including for a `MediaController` backed by a session service — replaces
- * this class without changing the interface, the state model or any screen, because both
- * are Media3 `Player` implementations.
+ * Note the constructor parameter: this class binds to Media3's `Player` interface, not to
+ * `ExoPlayer`. Nothing it does requires the ExoPlayer type, and that is deliberate — a
+ * `MediaController` backed by a session service is also a `Player`, so adopting background
+ * playback would change what the factory constructs rather than anything in here, in the
+ * state model, or in any screen. The ExoPlayer-specific decisions — buffering policy, seek
+ * increments, renderer configuration — live in [PlaybackPlayerFactory].
+ *
+ * The class keeps its name because it is paired with that factory and is what the
+ * application actually runs. See ADR 0005 for the evaluation and its limits.
  *
  * Must be constructed on the main thread. Media3 requires a player to be accessed only from
  * the thread it was built on, and this class adopts that thread for every operation.
@@ -49,7 +53,7 @@ import kotlinx.coroutines.launch
  */
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 internal class ExoPlaybackController(
-    private val player: ExoPlayer,
+    private val player: Player,
     private val logger: PlaybackLogger,
 ) : PlaybackController {
     // Dispatchers.Main.immediate so that a state read straight after a command sees the

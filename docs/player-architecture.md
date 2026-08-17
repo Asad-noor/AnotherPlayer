@@ -58,7 +58,10 @@ interface PlaybackController {
      */
     val mediaPlayer: Player
 
-    fun setMedia(item: PlayerMediaItem, startPositionMs: Long = C.TIME_UNSET)
+    /** A one-shot read, for saving position when nothing is collecting [position]. */
+    fun currentPosition(): PlaybackPosition
+
+    fun setMedia(item: PlayerMediaItem, startPositionMs: Long = UNSET_START_POSITION, playWhenReady: Boolean = false)
     fun play()
     fun pause()
     fun stop()
@@ -70,6 +73,11 @@ interface PlaybackController {
     fun seekToLiveEdge()
 
     fun setPlaybackSpeed(speed: Float)
+
+    fun selectVideoTrack(choice: TrackChoice)
+    fun selectAudioTrack(choice: TrackChoice)
+    fun selectTextTrack(choice: TrackChoice)
+
     fun retry()
     fun release()
 }
@@ -95,10 +103,11 @@ This is a real trade-off rather than a free one. The alternative — a fully opa
 abstraction — buys stricter encapsulation and costs a reimplementation of surface handling
 that would be worse than the library's. See ADR 0002.
 
-`PlayerState` reports the tracks a stream offers, but changing the selection is not part of
-this interface yet. Doing it properly means modelling an automatic option that hands control
-back to adaptive selection, which is more than an exposed setter, so it arrives with the
-track selection user interface rather than as a method that only half works.
+Track selection takes a `TrackChoice` rather than a track, because "automatic" is not one
+more entry in a list: Media3 expresses a pinned track as an override and adaptive selection
+as the absence of one, so choosing automatic means removing something. It also means the
+chosen track and the playing track are different questions — a quality menu shows "Auto" as
+chosen and "720p" as current.
 
 ### Why there is no command type
 
@@ -122,14 +131,18 @@ data class PlayerState(
     val timeline: PlaybackTimeline,
     val live: LiveState?,
     val tracks: TrackSelectionState,
+    /** Set only when a failure is surfaced. Null while [recovery] is in progress. */
     val error: PlayerError?,
+    /** Set while an automatic recovery is in flight, in which case [error] is null. */
+    val recovery: RecoveryState?,
     val playbackSpeed: Float,
-    val videoSize: VideoSize,
+    val videoDimensions: VideoDimensions,
 )
 
 sealed interface PlaybackState {
     data object Idle : PlaybackState
-    data object Buffering : PlaybackState
+    /** Carries whether anything has been shown yet: a first load and a stall need different presentation. */
+    data class Buffering(val isInitial: Boolean) : PlaybackState
     data object Ready : PlaybackState
     data object Ended : PlaybackState
 }
@@ -257,8 +270,11 @@ composable, a view model, or a repository. Adding DASH is a dependency and one b
 
 ## Extension points
 
-- **Background playback.** `MediaController` implements `Player`, so a service-owned player
-  changes the controller implementation and the factory, not the interface or the UI.
+- **Background playback.** The controller binds to `Player`, not to `ExoPlayer`, and
+  `MediaController` implements `Player`. So the state model, the mapper, the recovery policy
+  and every screen are insulated from the swap — verified, not assumed. Construction and
+  ownership would still be rewritten, because a `MediaController` is obtained asynchronously
+  and outlives the view model. ADR 0005 records both halves.
 - **Additional formats.** One factory, one branch.
 - **Analytics.** Media3's `AnalyticsListener` attaches inside the controller, where the
   player already lives.

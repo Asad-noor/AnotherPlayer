@@ -211,9 +211,9 @@ The architecture anticipates these without implementing them:
 
 - **Additional streaming formats.** Format resolution is confined to one factory in
   `:player`. DASH is a dependency and a branch.
-- **Background playback.** `PlaybackController` is an interface, and `MediaController`
-  implements the same Media3 `Player` interface that `ExoPlayer` does, so a
-  service-owned player is a contained change. See ADR 0005.
+- **Background playback.** The playback module depends on Media3's `Player`, which
+  `MediaController` also implements, so the state and presentation layers are insulated from
+  a session-backed player. Construction and ownership are not. See ADR 0005.
 - **A remote catalog.** `MediaCatalogRepository` already abstracts its source.
 - **Other surfaces.** `:player` has no Compose dependency, so TV, Auto or a widget can reuse
   it without inheriting the phone UI.

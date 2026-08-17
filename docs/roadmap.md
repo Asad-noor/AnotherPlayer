@@ -15,8 +15,8 @@ what has been deliberately deferred.
 | 4 | Video playback (VOD) | Complete |
 | 5 | Live playback | Complete |
 | 6 | Advanced player | Complete |
-| 7 | MediaSession evaluation | Next |
-| 8 | Test hardening | Planned |
+| 7 | MediaSession evaluation | Complete |
+| 8 | Test hardening | Next |
 | 9 | Performance and reliability | Planned |
 | 10 | Documentation and release polish | Planned |
 
@@ -179,11 +179,15 @@ interruption, and returns to the live edge after a long pause.
 
 Background playback is currently out of scope, so the player is owned by its view model and
 released deterministically. `MediaSession` and `MediaSessionService` are therefore not
-implemented. This phase records that evaluation, states the conditions that would reverse
-it, and confirms that the `PlaybackController` boundary keeps the migration to a
-`MediaController` a contained change.
+implemented. The evaluation was carried out against the built player rather than argued from the
+design. The playback controller was changed to depend on Media3's `Player` rather than
+`ExoPlayer`; it compiled unchanged and the suite stayed green, which establishes that a
+`MediaController` — itself a `Player` — satisfies everything the controller needs. The parts
+that would *not* be contained, chiefly asynchronous construction and the move of ownership
+into a service, are recorded alongside it.
 
-**Exit criteria.** Decision recorded as an architecture decision record.
+**Exit criteria.** Decision recorded as an architecture decision record, with the claim
+about migration cost tested rather than asserted.
 
 ---
 
