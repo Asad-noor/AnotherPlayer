@@ -1,0 +1,22 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+indent_style = space
+indent_size = 4
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.{kt,kts}]
+max_line_length = 100
+ktlint_code_style = ktlint_official
+# Rule overrides are not set here. Spotless's ktlint step ignores ktlint_* keys from this
+# file, so anything added here would be silently dead configuration. See the root build
+# script, which passes overrides to Spotless explicitly.
+
+[*.{xml,yml,yaml,json,toml}]
+indent_size = 2
+
+[*.md]
+trim_trailing_whitespace = false
