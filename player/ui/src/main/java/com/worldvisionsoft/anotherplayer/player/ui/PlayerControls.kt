@@ -25,8 +25,6 @@ import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -97,7 +95,7 @@ internal fun PlayerControls(
             Row(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
-                    .safeDrawingPadding()
+                    .then(if (isFullscreen) Modifier.safeDrawingPadding() else Modifier)
                     .padding(4.dp),
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
@@ -240,34 +238,16 @@ private fun ProgressControls(
     val showHours = position.durationMs >= ONE_HOUR_MS
 
     Column(modifier = modifier.fillMaxWidth()) {
-        Slider(
-            value = scrubFraction ?: position.fraction ?: 0f,
-            onValueChange = { scrubFraction = it },
-            onValueChangeFinished = {
-                scrubFraction?.let { fraction ->
-                    if (position.durationMs > 0) {
-                        onSeekTo((fraction * position.durationMs).toLong())
-                    }
-                }
-                scrubFraction = null
-            },
-            enabled = isSeekable && position.durationMs > 0,
-            colors = SliderDefaults.colors(
-                thumbColor = MaterialTheme.colorScheme.primary,
-                activeTrackColor = MaterialTheme.colorScheme.primary,
-                inactiveTrackColor = Color.White.copy(alpha = 0.3f),
-            ),
-            modifier = Modifier.semantics {
-                contentDescription = "Playback position"
-                stateDescription = describePlaybackTime(position.positionMs) +
-                    " of " + describePlaybackTime(position.durationMs)
-            },
+        PlaybackSeekBar(
+            position = position,
+            isSeekable = isSeekable,
+            onSeekTo = onSeekTo,
         )
 
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 4.dp),
+                .padding(horizontal = 2.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {

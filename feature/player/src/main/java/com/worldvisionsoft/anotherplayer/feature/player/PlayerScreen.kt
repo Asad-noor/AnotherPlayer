@@ -11,7 +11,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -27,6 +29,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowInsetsCompat
@@ -142,7 +145,12 @@ private fun PlayerContent(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
+            .background(MaterialTheme.colorScheme.background)
+            // Inline, the player is a piece of content on a page and should clear the status
+            // bar like any other. Fullscreen is the opposite: the picture takes the whole
+            // display, insets included, which is why the padding is conditional rather than
+            // applied once at the top.
+            .then(if (uiState.isFullscreen) Modifier else Modifier.statusBarsPadding()),
     ) {
         Box(
             modifier = if (uiState.isFullscreen) {
@@ -150,6 +158,8 @@ private fun PlayerContent(
             } else {
                 Modifier
                     .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 12.dp)
+                    .clip(RoundedCornerShape(16.dp))
                     .aspectRatio(
                         uiState.playback.videoDimensions.aspectRatio ?: DEFAULT_ASPECT_RATIO,
                     )
@@ -187,7 +197,9 @@ private fun PlayerContent(
                 onClick = onBack,
                 modifier = Modifier
                     .align(Alignment.TopStart)
-                    .safeDrawingPadding()
+                    // Inline, the container is already inset; applying it again here would
+                    // push the control into the middle of the picture.
+                    .then(if (uiState.isFullscreen) Modifier.safeDrawingPadding() else Modifier)
                     .padding(4.dp),
             ) {
                 Icon(
