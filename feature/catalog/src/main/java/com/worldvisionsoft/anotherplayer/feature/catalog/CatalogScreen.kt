@@ -1,5 +1,6 @@
 package com.worldvisionsoft.anotherplayer.feature.catalog
 
+import android.provider.Settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
@@ -21,6 +22,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
@@ -28,28 +30,40 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import com.worldvisionsoft.anotherplayer.core.designsystem.component.MediaArtwork
 import com.worldvisionsoft.anotherplayer.core.model.Media
 import com.worldvisionsoft.anotherplayer.core.model.MediaCollection
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import kotlin.math.absoluteValue
 
 private val CARD_WIDTH = 140.dp
 
 /** Cover art is printed portrait, so the cards are too. */
 private const val POSTER_ASPECT_RATIO = 2f / 3f
+
+/** Long enough to read a title and decide, short enough that the row feels alive. */
+private const val HERO_DWELL_MS = 5_000L
 
 @Composable
 internal fun CatalogScreen(
@@ -140,6 +154,8 @@ private fun FeaturedCarousel(
 ) {
     val pagerState = rememberPagerState(pageCount = { featured.size })
 
+    AutoAdvance(pagerState = pagerState, pageCount = featured.size)
+
     HorizontalPager(
         state = pagerState,
         contentPadding = PaddingValues(horizontal = 44.dp),
@@ -193,7 +209,8 @@ private fun FeaturedCard(
                 mediaId = media.id,
                 title = media.title,
                 artworkUri = media.artworkUri,
-                // The caption below already names it.
+                isLive = media.isLive,
+                // The overlay below already names it.
                 labelFallback = false,
                 modifier = Modifier.fillMaxSize(),
             )
@@ -302,25 +319,89 @@ private fun MediaCard(
             mediaId = media.id,
             title = media.title,
             artworkUri = media.artworkUri,
+            caption = media.genres.joinToString(" · "),
+            isLive = media.isLive,
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(POSTER_ASPECT_RATIO)
                 .clip(RoundedCornerShape(10.dp)),
         )
-        Text(
-            text = media.title,
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onBackground,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Text(
-            text = media.tagline(),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+
+        // A typographic tile already carries the title and what the thing is, so a card
+        // using one needs nothing beneath it. Poster art carries neither reliably, so those
+        // cards get both.
+        if (media.artworkUri != null) {
+            Text(
+                text = media.title,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onBackground,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = media.tagline(),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+/**
+ * Advances the hero carousel on its own.
+ *
+ * Three things stop it, and each one matters more than the effect itself:
+ *
+ * - Touching it. `collectLatest` cancels the pending wait whenever a scroll starts or the
+ *   page settles, so the timer restarts from the card the viewer landed on. Without that,
+ *   the carousel yanks itself away mid-read, which is the usual reason these are disliked.
+ * - Leaving the screen. Tied to the resumed state, so a backgrounded app is not animating
+ *   a pager nobody is looking at.
+ * - Turning animations off. A carousel that moves by itself is motion the viewer did not
+ *   ask for and cannot pause, so the system-wide animation setting is treated as consent
+ *   being withdrawn.
+ */
+@Composable
+private fun AutoAdvance(pagerState: PagerState, pageCount: Int) {
+    val animationsEnabled = rememberAnimationsEnabled()
+    val lifecycleOwner = LocalLifecycleOwner.current
+
+    if (pageCount <= 1 || !animationsEnabled) return
+
+    LaunchedEffect(pagerState, pageCount, lifecycleOwner) {
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            // Keyed on the settled page, not on scroll progress. Watching scroll progress
+            // looks right and is self-defeating: animateScrollToPage sets it, which emits a
+            // new value, which makes collectLatest cancel the scroll it just started.
+            snapshotFlow { pagerState.settledPage }
+                .collectLatest { page ->
+                    delay(HERO_DWELL_MS)
+                    // Never move the pager out from under a finger that is on the screen.
+                    if (!pagerState.isScrollInProgress) {
+                        pagerState.animateScrollToPage((page + 1) % pageCount)
+                    }
+                }
+        }
+    }
+}
+
+/**
+ * Whether the device has animations switched on.
+ *
+ * Read once: this is a developer and accessibility setting, not something that changes while
+ * a screen is open, so observing it would cost more than it is worth.
+ */
+@Composable
+private fun rememberAnimationsEnabled(): Boolean {
+    val context = LocalContext.current
+    return remember(context) {
+        Settings.Global.getFloat(
+            context.contentResolver,
+            Settings.Global.ANIMATOR_DURATION_SCALE,
+            1f,
+        ) != 0f
     }
 }
 

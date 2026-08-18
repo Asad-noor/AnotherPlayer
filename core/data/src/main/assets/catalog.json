@@ -21,7 +21,7 @@
           "delivery": "Live",
           "genres": [
             "News",
-            "Live"
+            "English"
           ],
           "attribution": "Deutsche Welle — public live stream",
           "liveTargetOffsetSeconds": 18
@@ -35,7 +35,7 @@
           "delivery": "Live",
           "genres": [
             "News",
-            "Live"
+            "German"
           ],
           "attribution": "Deutsche Welle — public live stream",
           "liveTargetOffsetSeconds": 18
