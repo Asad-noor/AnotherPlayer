@@ -18,6 +18,12 @@ media3 = "1.11.0"
 
 kotlinxCoroutines = "1.11.0"
 kotlinxSerialization = "1.11.0"
+# Pinned behind the latest Coil. 3.4.0 and above are built against Kotlin 2.3/2.4, whose
+# metadata AGP's built-in Kotlin 2.2.10 cannot read; 3.3.0 targets 2.2.0. Same constraint as
+# KSP in ADR 0007 — the toolchain's Kotlin version is set by AGP, not chosen here.
+coil = "3.3.0"
+# Matches what Coil resolves; declared so the artwork user agent can be configured.
+okhttp = "4.12.0"
 
 # Test
 junit = "4.13.2"
@@ -67,6 +73,10 @@ media3-ui-compose = { group = "androidx.media3", name = "media3-ui-compose", ver
 
 kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "kotlinxCoroutines" }
 kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "kotlinxSerialization" }
+
+coil-compose = { group = "io.coil-kt.coil3", name = "coil-compose", version.ref = "coil" }
+coil-network-okhttp = { group = "io.coil-kt.coil3", name = "coil-network-okhttp", version.ref = "coil" }
+okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }
 
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-test-junit = { group = "androidx.test.ext", name = "junit", version.ref = "androidxTestJunit" }

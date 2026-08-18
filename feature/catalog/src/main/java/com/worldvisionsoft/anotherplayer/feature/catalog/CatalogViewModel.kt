@@ -3,6 +3,7 @@ package com.worldvisionsoft.anotherplayer.feature.catalog
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.worldvisionsoft.anotherplayer.core.data.MediaCatalogRepository
+import com.worldvisionsoft.anotherplayer.core.model.Media
 import com.worldvisionsoft.anotherplayer.core.model.MediaCollection
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
@@ -20,7 +21,9 @@ class CatalogViewModel
     ) : ViewModel() {
         val uiState: StateFlow<CatalogUiState> = catalog
             .observeCatalog()
-            .map<_, CatalogUiState> { CatalogUiState.Ready(it.collections) }
+            .map<_, CatalogUiState> {
+                CatalogUiState.Ready(collections = it.collections, featured = it.featured)
+            }
             // A catalogue that cannot be read is a failed screen, not a crash. Swallowing it
             // silently would leave a permanent spinner, which is worse than an error.
             .catch { emit(CatalogUiState.Failed) }
@@ -42,5 +45,7 @@ sealed interface CatalogUiState {
 
     data class Ready(
         val collections: List<MediaCollection>,
+        /** Editorially promoted items, rendered as the hero carousel. */
+        val featured: List<Media>,
     ) : CatalogUiState
 }

@@ -71,11 +71,18 @@ data class MediaCollection(
 
 data class MediaCatalog(
     val collections: List<MediaCollection>,
+    /**
+     * Editorially chosen items for the hero carousel.
+     *
+     * Curated rather than derived — "what the service is promoting" is a decision, not the
+     * first few rows of the catalogue, and every streaming service treats it that way.
+     */
+    val featured: List<Media> = emptyList(),
 ) {
     val allMedia: List<Media>
         get() = collections.flatMap { it.media }.distinctBy { it.id }
 
     companion object {
-        val Empty = MediaCatalog(collections = emptyList())
+        val Empty = MediaCatalog(collections = emptyList(), featured = emptyList())
     }
 }

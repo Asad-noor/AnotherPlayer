@@ -1,55 +1,58 @@
 {
-  "version": 1,
+  "version": 2,
+  "featured": [
+    "tears-of-steel",
+    "cosmos-laundromat",
+    "dw-english",
+    "sintel"
+  ],
   "collections": [
     {
       "id": "live",
       "title": "Live Now",
-      "subtitle": "Continuous broadcasts with a sliding availability window",
+      "subtitle": "Rolling news, broadcasting continuously",
       "media": [
         {
-          "id": "live-unified",
-          "title": "Reference Live Channel",
-          "synopsis": "A continuous broadcast with a sliding window of roughly fifteen minutes, carrying ad-insertion markers and two bitrate renditions. Pause it, then use GO LIVE to rejoin the edge.",
-          "streamUri": "https://demo.unified-streaming.com/k8s/live/stable/scte35.isml/.m3u8",
+          "id": "dw-english",
+          "title": "DW English",
+          "synopsis": "Deutsche Welle's English-language news channel, broadcasting continuously with a rolling schedule of bulletins, documentaries and current affairs.",
+          "streamUri": "https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/index.m3u8",
           "format": "Hls",
           "delivery": "Live",
-          "year": null,
-          "durationSeconds": null,
           "genres": [
-            "Live",
-            "Reference stream"
+            "News",
+            "Live"
           ],
-          "attribution": "Unified Streaming public demo channel",
-          "liveTargetOffsetSeconds": 12
+          "attribution": "Deutsche Welle — public live stream",
+          "liveTargetOffsetSeconds": 18
         },
         {
-          "id": "live-unified-single",
-          "title": "Live, Single Rendition",
-          "synopsis": "The same broadcast pinned to one rendition, so live behaviour can be observed without adaptive switching changing the picture at the same time.",
-          "streamUri": "https://demo.unified-streaming.com/k8s/live/stable/scte35.isml/scte35-audio_eng=128000-video=1000000.m3u8",
+          "id": "dw-deutsch",
+          "title": "DW Deutsch",
+          "synopsis": "The German-language service of the same broadcaster, running its own continuous schedule.",
+          "streamUri": "https://dwamdstream104.akamaized.net/hls/live/2015530/dwstream104/index.m3u8",
           "format": "Hls",
           "delivery": "Live",
-          "year": null,
-          "durationSeconds": null,
           "genres": [
-            "Live",
-            "Edge case"
+            "News",
+            "Live"
           ],
-          "attribution": "Unified Streaming public demo channel",
-          "liveTargetOffsetSeconds": 12
+          "attribution": "Deutsche Welle — public live stream",
+          "liveTargetOffsetSeconds": 18
         }
       ]
     },
     {
       "id": "open-movies",
       "title": "Open Movies",
-      "subtitle": "Creative Commons films from the Blender Foundation",
+      "subtitle": "Short films released under Creative Commons by the Blender Foundation",
       "media": [
         {
           "id": "tears-of-steel",
           "title": "Tears of Steel",
-          "synopsis": "A live-action science fiction short combining actors with computer-generated effects, produced to test and develop Blender's visual effects pipeline.",
+          "synopsis": "A live-action science fiction short set in a ruined Amsterdam, combining actors with computer-generated effects. Made to push Blender's visual effects pipeline.",
           "streamUri": "https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8",
+          "artworkUri": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/Tos-poster.png/960px-Tos-poster.png",
           "format": "Hls",
           "delivery": "OnDemand",
           "year": 2012,
@@ -61,10 +64,11 @@
           "attribution": "(CC) Blender Foundation — CC BY 3.0"
         },
         {
-          "id": "sintel-dash",
+          "id": "sintel",
           "title": "Sintel",
-          "synopsis": "An animated fantasy short following a lone traveller searching for a dragon. Delivered over DASH rather than HLS.",
+          "synopsis": "An animated fantasy short about a lone traveller searching for a dragon she once cared for. Delivered over DASH.",
           "streamUri": "https://storage.googleapis.com/shaka-demo-assets/sintel/dash.mpd",
+          "artworkUri": "https://upload.wikimedia.org/wikipedia/commons/8/8f/Sintel_poster.jpg",
           "format": "Dash",
           "delivery": "OnDemand",
           "year": 2010,
@@ -76,10 +80,59 @@
           "attribution": "(CC) Blender Foundation — CC BY 3.0"
         },
         {
+          "id": "cosmos-laundromat",
+          "title": "Cosmos Laundromat",
+          "synopsis": "The opening chapter of an animated tale about a despairing sheep and the stranger who offers him a way out.",
+          "streamUri": "https://upload.wikimedia.org/wikipedia/commons/transcoded/3/36/Cosmos_Laundromat_-_First_Cycle_-_Official_Blender_Foundation_release.webm/Cosmos_Laundromat_-_First_Cycle_-_Official_Blender_Foundation_release.webm.480p.vp9.webm",
+          "artworkUri": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/CosmosLaundromatPoster.jpg/960px-CosmosLaundromatPoster.jpg",
+          "format": "Progressive",
+          "delivery": "OnDemand",
+          "year": 2015,
+          "durationSeconds": 731,
+          "genres": [
+            "Animation",
+            "Comedy"
+          ],
+          "attribution": "(CC) Blender Foundation — CC BY-SA 3.0"
+        },
+        {
+          "id": "big-buck-bunny",
+          "title": "Big Buck Bunny",
+          "synopsis": "A large and gentle rabbit is pushed too far by three bullying rodents, and plans a proportionate response.",
+          "streamUri": "https://upload.wikimedia.org/wikipedia/commons/transcoded/c/c0/Big_Buck_Bunny_4K.webm/Big_Buck_Bunny_4K.webm.480p.vp9.webm",
+          "artworkUri": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Big_buck_bunny_poster_big.jpg/960px-Big_buck_bunny_poster_big.jpg",
+          "format": "Progressive",
+          "delivery": "OnDemand",
+          "year": 2008,
+          "durationSeconds": 634,
+          "genres": [
+            "Animation",
+            "Comedy"
+          ],
+          "attribution": "(CC) Blender Foundation — CC BY 3.0"
+        },
+        {
+          "id": "elephants-dream",
+          "title": "Elephants Dream",
+          "synopsis": "Two characters wander a vast machine that keeps rebuilding itself around them. The first film made entirely with open source tools.",
+          "streamUri": "https://upload.wikimedia.org/wikipedia/commons/transcoded/a/a2/Elephants_Dream_%282006%29.webm/Elephants_Dream_%282006%29.webm.480p.vp9.webm",
+          "artworkUri": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/Elephants_Dream_cover.jpg/960px-Elephants_Dream_cover.jpg",
+          "format": "Progressive",
+          "delivery": "OnDemand",
+          "year": 2006,
+          "durationSeconds": 654,
+          "genres": [
+            "Animation",
+            "Surreal"
+          ],
+          "attribution": "(CC) Blender Foundation — CC BY 2.5"
+        },
+        {
           "id": "sintel-trailer",
           "title": "Sintel (Trailer)",
           "synopsis": "The teaser for the animated short, served as a single progressive file rather than an adaptive stream.",
           "streamUri": "https://media.w3.org/2010/05/sintel/trailer.mp4",
+          "artworkUri": "https://upload.wikimedia.org/wikipedia/commons/8/8f/Sintel_poster.jpg",
           "format": "Progressive",
           "delivery": "OnDemand",
           "year": 2010,
@@ -89,153 +142,6 @@
             "Trailer"
           ],
           "attribution": "(CC) Blender Foundation — CC BY 3.0"
-        },
-        {
-          "id": "tears-of-steel-dash",
-          "title": "Tears of Steel (DASH)",
-          "synopsis": "The same film delivered over DASH, useful for comparing how the player behaves across streaming formats.",
-          "streamUri": "https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.mpd",
-          "format": "Dash",
-          "delivery": "OnDemand",
-          "year": 2012,
-          "durationSeconds": 734,
-          "genres": [
-            "Science fiction",
-            "Short film"
-          ],
-          "attribution": "(CC) Blender Foundation — CC BY 3.0"
-        }
-      ]
-    },
-    {
-      "id": "adaptive-showcase",
-      "title": "Adaptive Streaming",
-      "subtitle": "Multi-bitrate ladders with alternate audio and subtitle tracks",
-      "media": [
-        {
-          "id": "bipbop-advanced",
-          "title": "Advanced Stream",
-          "synopsis": "A multi-variant reference stream carrying several bitrate renditions alongside alternate audio and subtitle tracks. The most demanding item here for track selection.",
-          "streamUri": "https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_ts/master.m3u8",
-          "format": "Hls",
-          "delivery": "OnDemand",
-          "year": null,
-          "durationSeconds": 600,
-          "genres": [
-            "Reference stream",
-            "Multi-track"
-          ],
-          "attribution": "Apple developer test stream"
-        },
-        {
-          "id": "bipbop-hevc",
-          "title": "HEVC Ladder",
-          "synopsis": "The same reference content encoded with HEVC, which exercises a different decoder path from the H.264 renditions.",
-          "streamUri": "https://devstreaming-cdn.apple.com/videos/streaming/examples/bipbop_adv_example_hevc/master.m3u8",
-          "format": "Hls",
-          "delivery": "OnDemand",
-          "year": null,
-          "durationSeconds": 600,
-          "genres": [
-            "Reference stream",
-            "HEVC"
-          ],
-          "attribution": "Apple developer test stream"
-        },
-        {
-          "id": "bipbop-4x3",
-          "title": "4:3 Aspect Ratio",
-          "synopsis": "A stream in a 4:3 aspect ratio, which checks that the rendering surface sizes itself from the video rather than assuming widescreen.",
-          "streamUri": "https://devstreaming-cdn.apple.com/videos/streaming/examples/bipbop_4x3/bipbop_4x3_variant.m3u8",
-          "format": "Hls",
-          "delivery": "OnDemand",
-          "year": null,
-          "durationSeconds": 600,
-          "genres": [
-            "Reference stream",
-            "Aspect ratio"
-          ],
-          "attribution": "Apple developer test stream"
-        },
-        {
-          "id": "angel-one",
-          "title": "Angel One",
-          "synopsis": "A short film packaged as an HLS ladder with several audio languages, useful for exercising audio track switching.",
-          "streamUri": "https://storage.googleapis.com/shaka-demo-assets/angel-one-hls/hls.m3u8",
-          "format": "Hls",
-          "delivery": "OnDemand",
-          "year": null,
-          "durationSeconds": 65,
-          "genres": [
-            "Short film",
-            "Multi-language"
-          ],
-          "attribution": "Shaka Player demo asset"
-        }
-      ]
-    },
-    {
-      "id": "test-bench",
-      "title": "Test Bench",
-      "subtitle": "Streams that provoke specific playback behaviour",
-      "media": [
-        {
-          "id": "mux-tos",
-          "title": "Smooth Streaming Source",
-          "synopsis": "A ladder repackaged from a Smooth Streaming source, which puts the manifest parser on a less common path.",
-          "streamUri": "https://test-streams.mux.dev/tos_ismc/main.m3u8",
-          "format": "Hls",
-          "delivery": "OnDemand",
-          "year": null,
-          "durationSeconds": 734,
-          "genres": [
-            "Reference stream"
-          ],
-          "attribution": "Mux public test stream"
-        },
-        {
-          "id": "mux-x36xhzz",
-          "title": "Standard Ladder",
-          "synopsis": "A conventional multi-bitrate ladder. The most ordinary stream in the catalogue, and the right baseline when something looks wrong elsewhere.",
-          "streamUri": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
-          "format": "Hls",
-          "delivery": "OnDemand",
-          "year": null,
-          "durationSeconds": 888,
-          "genres": [
-            "Reference stream"
-          ],
-          "attribution": "Mux public test stream"
-        },
-        {
-          "id": "mux-pts-shift",
-          "title": "Shifted Timestamps",
-          "synopsis": "A stream whose presentation timestamps do not start at zero, which is where naive progress calculations tend to break.",
-          "streamUri": "https://test-streams.mux.dev/pts_shift/master.m3u8",
-          "format": "Hls",
-          "delivery": "OnDemand",
-          "year": null,
-          "durationSeconds": null,
-          "genres": [
-            "Reference stream",
-            "Edge case"
-          ],
-          "attribution": "Mux public test stream"
-        },
-        {
-          "id": "mux-test-001",
-          "title": "Single Rendition",
-          "synopsis": "A stream with one rendition and nothing to adapt between, which is the case a quality selector must not offer a choice for.",
-          "streamUri": "https://test-streams.mux.dev/test_001/stream.m3u8",
-          "format": "Hls",
-          "delivery": "OnDemand",
-          "year": null,
-          "durationSeconds": null,
-          "genres": [
-            "Reference stream",
-            "Edge case"
-          ],
-          "attribution": "Mux public test stream"
         }
       ]
     }

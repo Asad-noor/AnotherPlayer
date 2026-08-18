@@ -20,6 +20,8 @@ import kotlinx.serialization.Serializable
 internal data class CatalogDto(
     val version: Int,
     val collections: List<CollectionDto>,
+    /** Identifiers of items to promote, resolved against the collections below. */
+    val featured: List<String> = emptyList(),
 )
 
 @Serializable
@@ -46,11 +48,20 @@ internal data class MediaDto(
     val liveTargetOffsetSeconds: Int? = null,
 )
 
-internal fun CatalogDto.toDomain(): MediaCatalog = MediaCatalog(
-    collections = collections
+internal fun CatalogDto.toDomain(): MediaCatalog {
+    val resolved = collections
         .map(CollectionDto::toDomain)
-        .filter { it.media.isNotEmpty() },
-)
+        .filter { it.media.isNotEmpty() }
+    val byId = resolved.flatMap { it.media }.associateBy { it.id }
+
+    return MediaCatalog(
+        collections = resolved,
+        // Unknown identifiers are dropped rather than failing the catalogue. A promotion
+        // pointing at an item this build cannot play should cost the promotion, not the
+        // whole screen.
+        featured = featured.mapNotNull(byId::get),
+    )
+}
 
 private fun CollectionDto.toDomain() = MediaCollection(
     id = id,
